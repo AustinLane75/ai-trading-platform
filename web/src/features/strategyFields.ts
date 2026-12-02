@@ -123,7 +123,7 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
         min: 0.1,
         max: 2,
         step: 0.1,
-        suffix: '% of equity',
+        suffix: '% equity',
         kind: 'number',
       },
       {

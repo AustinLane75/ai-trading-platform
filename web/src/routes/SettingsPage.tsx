@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { api } from '../api/client'
 import type { RiskLimits, RiskSettings } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
-import { PageHeader, Panel, buttonClass, inputClass, primaryButtonClass } from '../components/Panel'
+import { NumberInput } from '../components/NumberInput'
+import { PageHeader, Panel, buttonClass, primaryButtonClass } from '../components/Panel'
 import { useApi } from '../hooks/useApi'
 
 type Message = { tone: 'ok' | 'error'; text: string } | null
@@ -144,15 +145,13 @@ function LimitsForm({
               <span className="block text-[12px] text-ink-muted">{f.hint}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1">
-              <input
-                type="number"
-                aria-label={f.label}
+              <NumberInput
+                label={f.label}
                 min={f.min}
                 max={f.max}
                 step={f.step}
                 value={limits[f.key]}
-                onChange={(e) => setLimits({ ...limits, [f.key]: e.target.valueAsNumber })}
-                className={`${inputClass} num w-16 text-right`}
+                onChange={(v) => setLimits({ ...limits, [f.key]: v })}
               />
               <span className="w-20 text-[11px] text-ink-muted">{f.suffix}</span>
             </span>
