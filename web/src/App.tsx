@@ -2,9 +2,21 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { AppLayout } from './layouts/AppLayout'
 import { AuthPage } from './routes/AuthPage'
+import { DashboardPage } from './routes/DashboardPage'
 import { NAV_ITEMS } from './routes/nav'
 import { PlaceholderPage } from './routes/PlaceholderPage'
+import { PortfolioPage } from './routes/PortfolioPage'
 import { RequireAuth } from './routes/RequireAuth'
+import { ScannerPage } from './routes/ScannerPage'
+import { TradeHistoryPage } from './routes/TradeHistoryPage'
+
+// Pages that are built so far; the rest show a placeholder until their phase.
+const PAGES: Record<string, () => React.JSX.Element> = {
+  '/': DashboardPage,
+  '/scanner': ScannerPage,
+  '/portfolio': PortfolioPage,
+  '/history': TradeHistoryPage,
+}
 
 export function AppRoutes() {
   return (
@@ -13,9 +25,16 @@ export function AppRoutes() {
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          {NAV_ITEMS.map((item) => (
-            <Route key={item.path} path={item.path} element={<PlaceholderPage item={item} />} />
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const Page = PAGES[item.path]
+            return (
+              <Route
+                key={item.path}
+                path={item.path}
+                element={Page ? <Page /> : <PlaceholderPage item={item} />}
+              />
+            )
+          })}
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

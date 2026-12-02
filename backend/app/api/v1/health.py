@@ -13,6 +13,7 @@ class HealthOut(BaseModel):
     status: str
     database: str
     trading_mode: str
+    broker: str
     version: str
 
 
@@ -28,5 +29,6 @@ def health(db: DbSession) -> HealthOut:
         status="ok" if database == "ok" else "degraded",
         database=database,
         trading_mode=get_settings().trading_mode,
+        broker="configured" if get_settings().alpaca_configured else "not_configured",
         version=__version__,
     )

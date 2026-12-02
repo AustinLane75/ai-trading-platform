@@ -6,7 +6,7 @@ Every setting has a safe local default except secrets, which must be provided.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     # Single-user MVP: turn this off once your account exists.
     allow_registration: bool = True
 
+    # Alpaca paper trading keys (free). Leave empty to run without a broker connection.
+    alpaca_api_key: SecretStr | None = None
+    alpaca_secret_key: SecretStr | None = None
+    # "iex" is the free feed. "sip" (all exchanges) needs the paid Algo Trader Plus plan.
+    alpaca_data_feed: Literal["iex", "sip"] = "iex"
+
     # Comma-separated list of browser origins allowed to call the API.
     cors_origins: str = "http://localhost:5173"
 
@@ -41,6 +47,15 @@ class Settings(BaseSettings):
         if value.startswith("change-me"):
             raise ValueError("JWT_SECRET is still the placeholder; generate a real one")
         return value
+
+    @property
+    def alpaca_configured(self) -> bool:
+        return bool(
+            self.alpaca_api_key
+            and self.alpaca_api_key.get_secret_value()
+            and self.alpaca_secret_key
+            and self.alpaca_secret_key.get_secret_value()
+        )
 
     @property
     def cors_origin_list(self) -> list[str]:
