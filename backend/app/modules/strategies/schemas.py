@@ -28,7 +28,10 @@ class TrendPullbackConfig(BaseModel):
     require_macd_rising: bool = Field(True, description="MACD histogram must be rising")
     # Exits
     rsi_exit: float = Field(70, ge=50, le=95, description="Sell when RSI rises above this")
-    exit_below_sma_fast: bool = Field(True, description="Sell when price closes below fast MA")
+    # Off by default: a pullback buy usually closes below the fast average, so this
+    # rule would sell the very next day. The backtest in Phase 4 caught that.
+    exit_below_sma_fast: bool = Field(False, description="Sell when price closes below fast MA")
+    exit_below_sma_slow: bool = Field(True, description="Sell when the uptrend breaks")
     max_holding_days: int = Field(20, ge=1, le=250, description="Sell after this many trading days")
     stop_atr_multiple: float = Field(2.0, ge=0.5, le=10, description="Stop = entry - N x ATR(14)")
     # Sizing

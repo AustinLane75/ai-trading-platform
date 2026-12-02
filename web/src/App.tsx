@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { AppLayout } from './layouts/AppLayout'
 import { AuthPage } from './routes/AuthPage'
+import { BacktestingPage } from './routes/BacktestingPage'
 import { DashboardPage } from './routes/DashboardPage'
 import { NAV_ITEMS } from './routes/nav'
 import { PlaceholderPage } from './routes/PlaceholderPage'
@@ -20,6 +21,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   '/history': TradeHistoryPage,
   '/strategies': StrategiesPage,
   '/settings': SettingsPage,
+  '/backtesting': BacktestingPage,
 }
 
 export function AppRoutes() {

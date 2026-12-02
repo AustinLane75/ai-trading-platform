@@ -25,7 +25,10 @@ class Signal:
     indicators: dict[str, float] = field(default_factory=dict)
 
 
-def _indicators(config: StrategyConfig, bars: pd.DataFrame) -> pd.DataFrame:
+def indicator_frame(config: StrategyConfig, bars: pd.DataFrame) -> pd.DataFrame:
+    """Every indicator the rules use, one row per bar. Each row only depends on that
+    bar and earlier ones, so a backtest can compute this once for all history and
+    get exactly what live trading would have seen on each day (tested)."""
     close = bars["close"]
     out = pd.DataFrame(index=bars.index)
     out["close"] = close
@@ -41,12 +44,40 @@ def _snapshot(row: pd.Series) -> dict[str, float]:
     return {k: round(float(v), 4) for k, v in row.items() if not math.isnan(float(v))}
 
 
-def evaluate_entry(config: StrategyConfig, symbol: str, bars: pd.DataFrame) -> Signal | None:
-    """A buy signal on the latest bar, or None. Needs at least sma_slow + 1 bars."""
-    if len(bars) < config.sma_slow + 1:
+def entry_mask(config: StrategyConfig, ind: pd.DataFrame) -> list[bool]:
+    """entry_at for every bar at once (vectorized), so a backtest only builds full
+    signals on the few days that qualify. Tested to agree with entry_at exactly."""
+    prev_hist = ind["macd_hist"].shift(1)
+    ok = (
+        ind.notna().all(axis=1)
+        & prev_hist.notna()
+        & (ind["close"] > ind["sma_slow"])
+        & (ind["sma_fast"] > ind["sma_slow"])
+        & (ind["rsi"] < config.rsi_entry_max)
+    )
+    if config.require_macd_rising:
+        ok &= ind["macd_hist"] > prev_hist
+    mask = ok.to_list()
+    for i in range(min(config.sma_slow, len(mask))):
+        mask[i] = False
+    return mask
+
+
+def exit_mask(config: StrategyConfig, ind: pd.DataFrame) -> list[bool]:
+    """Bars where an exit fires regardless of holding time (vectorized exit_at)."""
+    ok = ind["rsi"] > config.rsi_exit
+    if config.exit_below_sma_fast:
+        ok |= ind["close"] < ind["sma_fast"]
+    if config.exit_below_sma_slow:
+        ok |= ind["close"] < ind["sma_slow"]
+    return ok.fillna(False).to_list()
+
+
+def entry_at(config: StrategyConfig, symbol: str, ind: pd.DataFrame, i: int) -> Signal | None:
+    """A buy signal on bar i of a precomputed indicator frame, or None."""
+    if i < config.sma_slow or i < 1:
         return None
-    ind = _indicators(config, bars)
-    now, prev = ind.iloc[-1], ind.iloc[-2]
+    now, prev = ind.iloc[i], ind.iloc[i - 1]
     if now.isna().any() or math.isnan(prev["macd_hist"]):
         return None
 
@@ -71,25 +102,29 @@ def evaluate_entry(config: StrategyConfig, symbol: str, bars: pd.DataFrame) -> S
     return Signal(
         symbol=symbol,
         action="buy",
-        as_of=bars.index[-1],
+        as_of=ind.index[i],
         price=float(now.close),
         reasons=[reason for _, reason in checks],
         indicators=_snapshot(now),
     )
 
 
-def evaluate_exit(
-    config: StrategyConfig, symbol: str, bars: pd.DataFrame, held_days: int
+def exit_at(
+    config: StrategyConfig, symbol: str, ind: pd.DataFrame, i: int, held_days: int
 ) -> Signal | None:
-    """A sell signal for a position held `held_days` trading days, or None."""
-    ind = _indicators(config, bars)
-    now = ind.iloc[-1]
+    """A sell signal on bar i for a position held `held_days` trading days, or None."""
+    now = ind.iloc[i]
     reasons = []
     if not math.isnan(now.rsi) and now.rsi > config.rsi_exit:
         reasons.append(f"RSI {now.rsi:.1f} rose above {config.rsi_exit:g}")
     if config.exit_below_sma_fast and not math.isnan(now.sma_fast) and now.close < now.sma_fast:
         reasons.append(
             f"Close {now.close:.2f} fell below the {config.sma_fast}-day average {now.sma_fast:.2f}"
+        )
+    if config.exit_below_sma_slow and not math.isnan(now.sma_slow) and now.close < now.sma_slow:
+        reasons.append(
+            f"Close {now.close:.2f} fell below the {config.sma_slow}-day average "
+            f"{now.sma_slow:.2f} (uptrend broken)"
         )
     if held_days >= config.max_holding_days:
         reasons.append(f"Held {held_days} trading days (limit {config.max_holding_days})")
@@ -98,11 +133,25 @@ def evaluate_exit(
     return Signal(
         symbol=symbol,
         action="sell",
-        as_of=bars.index[-1],
+        as_of=ind.index[i],
         price=float(now.close),
         reasons=reasons,
         indicators=_snapshot(now),
     )
+
+
+def evaluate_entry(config: StrategyConfig, symbol: str, bars: pd.DataFrame) -> Signal | None:
+    """A buy signal on the latest bar, or None. Needs at least sma_slow + 1 bars."""
+    if len(bars) < config.sma_slow + 1:
+        return None
+    return entry_at(config, symbol, indicator_frame(config, bars), len(bars) - 1)
+
+
+def evaluate_exit(
+    config: StrategyConfig, symbol: str, bars: pd.DataFrame, held_days: int
+) -> Signal | None:
+    """A sell signal for a position held `held_days` trading days, or None."""
+    return exit_at(config, symbol, indicator_frame(config, bars), len(bars) - 1, held_days)
 
 
 def stop_price(config: StrategyConfig, entry_price: float, atr_value: float) -> float:

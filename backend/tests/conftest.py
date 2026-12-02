@@ -28,7 +28,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.api.deps import get_optional_broker  # noqa: E402
+from app.api.deps import get_optional_broker, get_optional_market_data  # noqa: E402
 from app.core.db import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.broker.client import get_broker  # noqa: E402
@@ -78,6 +78,7 @@ def client(broker: FakeBroker, market_data: FakeMarketData) -> Iterator[TestClie
     app.dependency_overrides[get_broker] = lambda: broker
     app.dependency_overrides[get_optional_broker] = lambda: broker
     app.dependency_overrides[get_market_data] = lambda: market_data
+    app.dependency_overrides[get_optional_market_data] = lambda: market_data
     yield TestClient(app)
     app.dependency_overrides.clear()
 

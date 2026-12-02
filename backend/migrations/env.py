@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.db import Base
 from app.modules.audit import models as _audit_models  # noqa: F401
 from app.modules.auth import models as _auth_models  # noqa: F401 - registers tables
+from app.modules.backtest import models as _backtest_models  # noqa: F401
 from app.modules.execution import models as _execution_models  # noqa: F401
 from app.modules.market_data import models as _market_models  # noqa: F401
 from app.modules.risk import models as _risk_models  # noqa: F401

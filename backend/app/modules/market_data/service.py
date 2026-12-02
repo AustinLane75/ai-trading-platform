@@ -24,9 +24,13 @@ FREE_PLAN_DELAY = timedelta(minutes=20)
 
 
 def sync_daily_bars(
-    db: Session, client: MarketDataClient, symbols: list[str], now: datetime | None = None
+    db: Session,
+    client: MarketDataClient,
+    symbols: list[str],
+    now: datetime | None = None,
+    start: datetime | None = None,
 ) -> SyncResult:
-    """Fetch the last ~2 years of daily bars for `symbols` and upsert them.
+    """Fetch daily bars for `symbols` (the last ~2 years, or from `start`) and upsert them.
 
     We re-download the whole window each time instead of only new days, because
     split- and dividend-adjusted prices change after a corporate action.
@@ -35,7 +39,9 @@ def sync_daily_bars(
     if not symbols:
         return SyncResult(symbols=0, bars_written=0, missing=[])
     now = now or datetime.now(UTC)
-    data = client.get_daily_bars(symbols, start=now - SYNC_LOOKBACK, end=now - FREE_PLAN_DELAY)
+    data = client.get_daily_bars(
+        symbols, start=start or now - SYNC_LOOKBACK, end=now - FREE_PLAN_DELAY
+    )
 
     rows = [
         {
