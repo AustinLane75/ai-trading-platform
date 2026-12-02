@@ -140,6 +140,87 @@ export interface SyncResult {
   missing: string[]
 }
 
+export interface StrategyConfig {
+  template: 'trend_pullback'
+  sma_fast: number
+  sma_slow: number
+  rsi_period: number
+  rsi_entry_max: number
+  require_macd_rising: boolean
+  rsi_exit: number
+  exit_below_sma_fast: boolean
+  max_holding_days: number
+  stop_atr_multiple: number
+  risk_per_trade_pct: number
+  max_positions: number
+}
+
+export type StrategyStatus = 'draft' | 'active' | 'paused' | 'retired'
+
+export interface Strategy {
+  id: string
+  name: string
+  status: StrategyStatus
+  version: number
+  config: StrategyConfig
+  created_at: string
+  updated_at: string
+}
+
+export interface Decision {
+  id: string
+  strategy_id: string
+  strategy_name: string
+  symbol: string
+  action: 'buy' | 'sell'
+  as_of: string
+  price: number
+  reasons: string[]
+  status: 'pending' | 'submitted' | 'rejected' | 'skipped' | 'expired'
+  qty: number | null
+  risk_reasons: string[]
+  created_at: string
+  executed_at: string | null
+}
+
+export interface StrategyPosition {
+  id: string
+  strategy_id: string
+  symbol: string
+  qty: number
+  status: 'opening' | 'open' | 'closing' | 'closed'
+  entry_price: number | null
+  entry_date: string | null
+  stop_price: number | null
+  exit_price: number | null
+  exit_reason: string | null
+  created_at: string
+  closed_at: string | null
+}
+
+export interface PreviewResult {
+  symbols_checked: number
+  symbols_without_data: string[]
+  signals: { symbol: string; action: string; as_of: string; price: number; reasons: string[] }[]
+}
+
+export interface RiskLimits {
+  max_position_pct: number
+  max_exposure_pct: number
+  max_daily_loss_pct: number
+  max_open_positions: number
+}
+
+export interface RiskSettings extends RiskLimits {
+  trading_enabled: boolean
+}
+
+export interface KillSwitchResult {
+  trading_enabled: boolean
+  orders_cancelled: number
+  positions_closed: number
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string
@@ -258,6 +339,32 @@ export const api = {
     request<Bar[]>(`/market/bars/${encodeURIComponent(symbol)}?limit=${limit}`),
   watchlistSummary: () => request<SymbolSummary[]>('/market/watchlist-summary'),
   syncBars: () => request<SyncResult>('/market/sync', { method: 'POST' }),
+  strategies: () => request<Strategy[]>('/strategies'),
+  createStrategy: (name: string, config: Partial<StrategyConfig> = {}) =>
+    request<Strategy>('/strategies', { method: 'POST', body: JSON.stringify({ name, config }) }),
+  updateStrategy: (id: string, changes: { name?: string; config?: StrategyConfig }) =>
+    request<Strategy>(`/strategies/${id}`, { method: 'PATCH', body: JSON.stringify(changes) }),
+  setStrategyStatus: (id: string, action: 'activate' | 'pause' | 'retire') =>
+    request<Strategy>(`/strategies/${id}/${action}`, { method: 'POST' }),
+  previewStrategy: (config: StrategyConfig) =>
+    request<PreviewResult>('/strategies/preview', {
+      method: 'POST',
+      body: JSON.stringify(config),
+    }),
+  decisions: (strategyId?: string) =>
+    request<Decision[]>(`/decisions${strategyId ? `?strategy_id=${strategyId}` : ''}`),
+  strategyPositions: (strategyId?: string) =>
+    request<StrategyPosition[]>(
+      `/strategy-positions${strategyId ? `?strategy_id=${strategyId}` : ''}`,
+    ),
+  riskSettings: () => request<RiskSettings>('/risk/settings'),
+  updateRiskSettings: (limits: RiskLimits) =>
+    request<RiskSettings>('/risk/settings', { method: 'PUT', body: JSON.stringify(limits) }),
+  killSwitch: (engaged: boolean, closePositions = false) =>
+    request<KillSwitchResult>('/risk/kill-switch', {
+      method: 'POST',
+      body: JSON.stringify({ engaged, close_positions: closePositions }),
+    }),
   logout: (refreshToken: string) =>
     request<void>('/auth/logout', {
       method: 'POST',

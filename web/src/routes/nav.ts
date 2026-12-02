@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     path: '/strategies',
     label: 'Strategies',
-    title: 'Active Strategies',
+    title: 'Strategies',
     phase: 3,
     description: 'Activate, pause and review every strategy and its decisions.',
   },
@@ -62,6 +62,6 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Settings',
     title: 'Settings',
     phase: 3,
-    description: 'Risk limits, kill switch, watchlists and account.',
+    description: 'Risk limits and the kill switch.',
   },
 ]

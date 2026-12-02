@@ -8,6 +8,8 @@ import { PlaceholderPage } from './routes/PlaceholderPage'
 import { PortfolioPage } from './routes/PortfolioPage'
 import { RequireAuth } from './routes/RequireAuth'
 import { ScannerPage } from './routes/ScannerPage'
+import { SettingsPage } from './routes/SettingsPage'
+import { StrategiesPage } from './routes/StrategiesPage'
 import { TradeHistoryPage } from './routes/TradeHistoryPage'
 
 // Pages that are built so far; the rest show a placeholder until their phase.
@@ -16,6 +18,8 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   '/scanner': ScannerPage,
   '/portfolio': PortfolioPage,
   '/history': TradeHistoryPage,
+  '/strategies': StrategiesPage,
+  '/settings': SettingsPage,
 }
 
 export function AppRoutes() {

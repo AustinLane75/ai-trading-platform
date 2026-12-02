@@ -26,8 +26,10 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
-from app.core.db import engine  # noqa: E402
+from app.api.deps import get_optional_broker  # noqa: E402
+from app.core.db import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.broker.client import get_broker  # noqa: E402
 from app.modules.broker.fake import FakeBroker  # noqa: E402
@@ -56,6 +58,12 @@ def clean_tables() -> Iterator[None]:
 
 
 @pytest.fixture
+def db() -> Iterator[Session]:
+    with SessionLocal() as session:
+        yield session
+
+
+@pytest.fixture
 def broker() -> FakeBroker:
     return FakeBroker()
 
@@ -68,6 +76,7 @@ def market_data() -> FakeMarketData:
 @pytest.fixture
 def client(broker: FakeBroker, market_data: FakeMarketData) -> Iterator[TestClient]:
     app.dependency_overrides[get_broker] = lambda: broker
+    app.dependency_overrides[get_optional_broker] = lambda: broker
     app.dependency_overrides[get_market_data] = lambda: market_data
     yield TestClient(app)
     app.dependency_overrides.clear()
