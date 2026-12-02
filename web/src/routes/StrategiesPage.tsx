@@ -10,6 +10,7 @@ import type {
   StrategyPosition,
 } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, buttonClass, inputClass, primaryButtonClass } from '../components/Panel'
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
@@ -294,19 +295,18 @@ function StrategyEditor({
                     />
                   ) : (
                     <span className="flex items-center gap-1">
-                      <input
-                        type="number"
-                        aria-label={f.label}
+                      <NumberInput
+                        label={f.label}
                         min={f.min}
                         max={f.max}
                         step={f.step}
                         value={config[f.key] as number}
-                        onChange={(e) => setConfig({ ...config, [f.key]: e.target.valueAsNumber })}
-                        className={`${inputClass} num h-6 w-16 text-right`}
+                        onChange={(v) => setConfig({ ...config, [f.key]: v })}
                       />
-                      {f.suffix && (
-                        <span className="w-20 text-[11px] text-ink-muted">{f.suffix}</span>
-                      )}
+                      {/* Always present, so every box lines up in one column. */}
+                      <span className="w-[4.5rem] text-[11px] text-ink-muted">
+                        {f.suffix ?? ''}
+                      </span>
                     </span>
                   )}
                 </label>

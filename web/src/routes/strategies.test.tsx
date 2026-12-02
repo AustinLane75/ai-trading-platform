@@ -97,6 +97,24 @@ describe('StrategiesPage', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
+  it('steps numbers with the side buttons and stops at the limits', async () => {
+    mockApi({
+      'GET /strategies': [200, [strategy]],
+      'GET /strategy-positions?strategy_id=s1': [200, []],
+      'GET /decisions?strategy_id=s1': [200, []],
+    })
+    renderPage(<StrategiesPage />)
+    const u = userEvent.setup()
+    const risk = await screen.findByLabelText('Risk per trade')
+    await u.click(screen.getByRole('button', { name: 'Increase Risk per trade' }))
+    expect(risk).toHaveValue(1.1)
+    for (let i = 0; i < 15; i++) {
+      await u.click(screen.getByRole('button', { name: 'Increase Risk per trade' }))
+    }
+    expect(risk).toHaveValue(2)
+    expect(screen.getByRole('button', { name: 'Increase Risk per trade' })).toBeDisabled()
+  })
+
   it('explains an empty list', async () => {
     mockApi({ 'GET /strategies': [200, []] })
     renderPage(<StrategiesPage />)
