@@ -1,0 +1,87 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { tokens } from './api/client'
+import { AppRoutes } from './App'
+import { AuthProvider } from './auth/AuthContext'
+import { NAV_ITEMS } from './routes/nav'
+import { healthOk, mockApi, pair, user } from './test/mockApi'
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  tokens.clear()
+})
+
+describe('app shell', () => {
+  it('sends signed-out visitors to the sign-in page', async () => {
+    mockApi({})
+    renderAt('/')
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByText('PAPER')).toBeInTheDocument()
+  })
+
+  it('signs in and shows every navigation item and the paper badge', async () => {
+    mockApi({
+      'POST /auth/login': [200, pair],
+      'GET /me': [200, user],
+      'GET /health': [200, healthOk],
+    })
+    renderAt('/login')
+    const u = userEvent.setup()
+    await u.type(await screen.findByLabelText('Email'), user.email)
+    await u.type(screen.getByLabelText('Password'), 'correct-horse-battery')
+    await u.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' })
+    for (const item of NAV_ITEMS) {
+      expect(nav).toHaveTextContent(item.label)
+    }
+    expect(screen.getByText('PAPER')).toBeInTheDocument()
+    expect(await screen.findByText('API online')).toBeInTheDocument()
+    expect(tokens.refreshToken()).toBe('r')
+  })
+
+  it('shows the API error message when sign-in fails', async () => {
+    mockApi({ 'POST /auth/login': [401, { detail: 'Incorrect email or password' }] })
+    renderAt('/login')
+    const u = userEvent.setup()
+    await u.type(await screen.findByLabelText('Email'), user.email)
+    await u.type(screen.getByLabelText('Password'), 'wrong')
+    await u.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password')
+  })
+
+  it('checks password length before calling the API on register', async () => {
+    const fetchMock = mockApi({})
+    renderAt('/register')
+    const u = userEvent.setup()
+    await u.type(await screen.findByLabelText('Email'), user.email)
+    await u.type(screen.getByLabelText('Password'), 'short')
+    await u.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least 12 characters')
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/v1/auth/register', expect.anything())
+  })
+
+  it('resumes a session from a stored refresh token', async () => {
+    localStorage.setItem('atp.refresh_token', 'old')
+    mockApi({
+      'POST /auth/refresh': [200, pair],
+      'GET /me': [200, user],
+      'GET /health': [200, healthOk],
+    })
+    renderAt('/portfolio')
+    expect(await screen.findByRole('heading', { name: 'Portfolio' })).toBeInTheDocument()
+    expect(screen.getByText(user.email)).toBeInTheDocument()
+  })
+})
