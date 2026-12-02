@@ -37,6 +37,10 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 18 | One live position per strategy and symbol, enforced by a partial unique index | Duplicate protection holds even if two jobs ever overlap |
 | 19 | Kill switch keeps stop-losses in place unless you also choose "sell everything" | Halting new trades shouldn't leave held positions unprotected |
 | 20 | Strategy configs are versioned and immutable; each decision records its version | Every trade traces back to the exact rules that made it |
+| 21 | Backtests call the live rule and risk functions; indicators are computed once over all history, with a vectorized pre-filter tested to match the live path day by day | One source of truth for "what would the strategy do", and a 10-year run takes about a second |
+| 22 | Next-open fills, slippage on every fill, stop fills at the stop or the gap open, cash never goes negative | Conservative and close to how Alpaca would actually fill the live strategy |
+| 23 | Train / validation / out-of-sample as three back-to-back slices, each with fresh cash, always compared with SPY buy-and-hold | Shows whether results hold up outside the period you looked at; there is no parameter optimizer yet, so nothing is tuned on the later slices |
+| 24 | Backtests run inside the request and are saved with their exact config and settings | Fast enough not to need a job queue yet; any result can be revisited |
 
 ## Known limits (Phase 3)
 
@@ -45,12 +49,19 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 - All users share the one Alpaca paper account in `.env`. "Sell everything" on the kill switch sells every position in that account. Per-user broker accounts come before any multi-user launch.
 - A strategy only sells shares it bought itself; positions you open by hand in Alpaca are never touched (except by "sell everything").
 
+## Known limits (Phase 4)
+
+- Survivorship bias: backtests use today's watchlist, so stocks that were delisted or dropped are missing. The page says so on every result.
+- Data comes from Alpaca's free IEX feed. Very old IEX bars can be thin; the result lists any symbol with no history.
+- Sizing at the open uses the previous close, the same as live. If the open is higher, the order is trimmed to the cash available.
+- The kill switch is ignored in backtests (it is about today, not history); every other risk limit applies.
+
 ## Roadmap
 
 1. **Foundation** (done): Compose, FastAPI, PostgreSQL + Alembic, auth, web shell, CI.
 2. **Market data and portfolio** (done): Alpaca paper account sync, daily bars cache, indicators, live dashboard.
-3. **Strategy engine and risk** (this phase): built-in swing strategy, risk engine, execution, kill switch, decision log.
-4. **Backtesting**: costs, slippage, walk-forward splits, metrics vs SPY.
+3. **Strategy engine and risk** (done): built-in swing strategy, risk engine, execution, kill switch, decision log.
+4. **Backtesting** (this phase): costs, slippage, walk-forward splits, metrics vs SPY.
 5. **AI**: strategy builder with Structured Outputs, trade explanations, then news and briefing.
 
 Each phase ships as a pull request with tests and only starts after the previous phase's gate passes.

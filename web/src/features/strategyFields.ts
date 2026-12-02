@@ -86,9 +86,15 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
         kind: 'number',
       },
       {
+        key: 'exit_below_sma_slow',
+        label: 'Sell if uptrend breaks',
+        hint: 'Sell when the close drops under the slow average',
+        kind: 'toggle',
+      },
+      {
         key: 'exit_below_sma_fast',
         label: 'Sell below fast average',
-        hint: 'Sell when the close drops under the fast average',
+        hint: 'Sell when the close drops under the fast average. Off by default: a pullback buy is usually already below it, so this sells the next day.',
         kind: 'toggle',
       },
       {

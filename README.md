@@ -33,6 +33,14 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - **Preview signals**: a dry run of a strategy on today's bars, placing nothing.
 - Worker schedule (New York time, weekdays): 4:30 PM download bars and check strategies; every 5 minutes while the market is open, send approved orders and track fills.
 
+**Phase 4: backtesting**
+- Backtesting page: replay any strategy over past prices (back to 2016) with your watchlist and your risk limits
+- Same rule code and same risk engine as live trading. Signals on the close, fills at the next open, slippage (5 bps default) and optional commission on every fill, stop-losses filled at the stop or at the open on a gap
+- Results for the whole period and for three back-to-back slices (train 60%, validation 20%, out-of-sample 20%), each compared with buying and holding SPY: return, yearly return, max drawdown, Sharpe, trades, win rate, profit factor, time invested
+- Account value chart against SPY, every trade with why it sold, and which risk rules blocked buys
+- Downloads older daily prices from Alpaca on first use (free plan); every run is saved with the exact rules and settings used
+- Tested for no look-ahead: future prices can't change past results, and the fast backtest path gives the same answer as live evaluation on every day
+
 **Interface**
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
 - Follows your computer's light or dark setting, with a switch in the top bar to force either one
@@ -42,8 +50,9 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | --- | --- |
 | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
+|  | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
 
-_Screenshots use simulated test data._
+_Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._
 
 ## Run it locally
 
@@ -103,6 +112,7 @@ ai-trading-platform/
 │   │   └── modules/        # business logic, one folder per module
 │   │       ├── auth/       # users and sign-in
 │   │       ├── audit/      # append-only log of important actions
+│   │       ├── backtest/   # replay strategies over history, metrics, saved runs
 │   │       ├── broker/     # Alpaca paper account
 │   │       ├── engine/     # strategy rules as pure functions (shared with backtests)
 │   │       ├── execution/  # decisions, orders, fills, stop-losses

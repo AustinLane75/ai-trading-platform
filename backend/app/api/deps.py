@@ -53,3 +53,14 @@ def get_optional_broker() -> BrokerClient | None:
 
 
 OptionalBroker = Annotated[BrokerClient | None, Depends(get_optional_broker)]
+
+
+def get_optional_market_data() -> MarketDataClient | None:
+    """For work that can fall back to cached prices when Alpaca isn't connected."""
+    try:
+        return get_market_data()
+    except BrokerNotConfiguredError:
+        return None
+
+
+OptionalMarketData = Annotated[MarketDataClient | None, Depends(get_optional_market_data)]

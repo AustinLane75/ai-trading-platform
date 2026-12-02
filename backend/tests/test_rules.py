@@ -55,11 +55,31 @@ def test_exit_on_overbought_rsi() -> None:
     assert any("RSI" in r for r in signal.reasons)
 
 
-def test_exit_below_fast_average() -> None:
+def test_exit_below_fast_average_when_turned_on() -> None:
     closes = uptrend() + [200.0]
-    signal = rules.evaluate_exit(CONFIG, "SPY", bars_frame(closes), held_days=1)
+    assert rules.evaluate_exit(CONFIG, "SPY", bars_frame(closes), held_days=1) is None or all(
+        "50-day" not in r
+        for r in rules.evaluate_exit(CONFIG, "SPY", bars_frame(closes), held_days=1).reasons
+    )
+    on = CONFIG.model_copy(update={"exit_below_sma_fast": True})
+    signal = rules.evaluate_exit(on, "SPY", bars_frame(closes), held_days=1)
     assert signal is not None
     assert any("fell below the 50-day" in r for r in signal.reasons)
+
+
+def test_exit_when_uptrend_breaks() -> None:
+    closes = uptrend() + [150.0]
+    signal = rules.evaluate_exit(CONFIG, "SPY", bars_frame(closes), held_days=1)
+    assert signal is not None
+    assert any("uptrend broken" in r for r in signal.reasons)
+
+
+def test_pullback_entry_is_not_sold_the_next_day() -> None:
+    """Regression found by the backtest: with default rules, the day of a pullback
+    buy must not already be an exit signal."""
+    frame = bars_frame(pullback_closes())
+    assert rules.evaluate_entry(CONFIG, "SPY", frame) is not None
+    assert rules.evaluate_exit(CONFIG, "SPY", frame, held_days=0) is None
 
 
 def test_no_exit_when_nothing_triggers() -> None:

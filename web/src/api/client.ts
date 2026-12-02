@@ -149,6 +149,7 @@ export interface StrategyConfig {
   require_macd_rising: boolean
   rsi_exit: number
   exit_below_sma_fast: boolean
+  exit_below_sma_slow: boolean
   max_holding_days: number
   stop_atr_multiple: number
   risk_per_trade_pct: number
@@ -219,6 +220,94 @@ export interface KillSwitchResult {
   trading_enabled: boolean
   orders_cancelled: number
   positions_closed: number
+}
+
+export interface BacktestRequest {
+  strategy_id?: string
+  config?: Partial<StrategyConfig>
+  start: string
+  end: string
+  initial_cash: number
+  slippage_bps: number
+  commission_per_share: number
+}
+
+export interface BacktestMetrics {
+  total_return: number | null
+  cagr: number | null
+  max_drawdown: number | null
+  volatility: number | null
+  sharpe: number | null
+  trades?: number | null
+  open_at_end?: number | null
+  win_rate?: number | null
+  avg_win?: number | null
+  avg_loss?: number | null
+  profit_factor?: number | null
+  avg_holding_days?: number | null
+  time_invested?: number | null
+}
+
+export interface BacktestSegment {
+  name: 'full' | 'train' | 'validation' | 'test'
+  label: string
+  start: string
+  end: string
+  strategy: BacktestMetrics
+  benchmark: BacktestMetrics
+  signals: number
+  rejected: Record<string, number>
+}
+
+export interface BacktestTrade {
+  symbol: string
+  qty: number
+  entry_date: string
+  entry_price: number
+  exit_date: string
+  exit_price: number
+  exit_reason: string
+  held_days: number
+  pnl: number
+  return_pct: number
+  open_at_end: boolean
+}
+
+export interface Backtest {
+  id: string
+  name: string
+  strategy_id: string | null
+  config: StrategyConfig
+  params: {
+    start: string
+    end: string
+    initial_cash: number
+    slippage_bps: number
+    commission_per_share: number
+  }
+  results: {
+    segments: BacktestSegment[]
+    equity: { date: string; strategy: number; benchmark: number | null }[]
+    trades: BacktestTrade[]
+    symbols: string[]
+    symbols_without_data: string[]
+    first_bar: string | null
+    last_bar: string | null
+    benchmark_symbol: string
+    notes: string[]
+  }
+  created_at: string
+}
+
+export interface BacktestSummary {
+  id: string
+  name: string
+  strategy_id: string | null
+  start: string
+  end: string
+  total_return: number | null
+  benchmark_return: number | null
+  created_at: string
 }
 
 export class ApiError extends Error {
@@ -357,6 +446,11 @@ export const api = {
     request<StrategyPosition[]>(
       `/strategy-positions${strategyId ? `?strategy_id=${strategyId}` : ''}`,
     ),
+  runBacktest: (body: BacktestRequest) =>
+    request<Backtest>('/backtests', { method: 'POST', body: JSON.stringify(body) }),
+  backtests: () => request<BacktestSummary[]>('/backtests'),
+  backtest: (id: string) => request<Backtest>(`/backtests/${id}`),
+  deleteBacktest: (id: string) => request<void>(`/backtests/${id}`, { method: 'DELETE' }),
   riskSettings: () => request<RiskSettings>('/risk/settings'),
   updateRiskSettings: (limits: RiskLimits) =>
     request<RiskSettings>('/risk/settings', { method: 'PUT', body: JSON.stringify(limits) }),
