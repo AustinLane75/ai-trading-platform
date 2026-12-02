@@ -1,0 +1,56 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { api, refreshSession, tokens } from '../api/client'
+import type { User } from '../api/client'
+import { AuthContext } from './context'
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  // On first load, try to resume a session from the stored refresh token.
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        if (await refreshSession()) {
+          const me = await api.me()
+          if (!cancelled) setUser(me)
+        }
+      } catch {
+        tokens.clear()
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const login = useCallback(async (email: string, password: string) => {
+    tokens.setPair(await api.login(email, password))
+    setUser(await api.me())
+  }, [])
+
+  const register = useCallback(
+    async (email: string, password: string) => {
+      await api.register(email, password)
+      await login(email, password)
+    },
+    [login],
+  )
+
+  const logout = useCallback(async () => {
+    const refreshToken = tokens.refreshToken()
+    tokens.clear()
+    setUser(null)
+    if (refreshToken) await api.logout(refreshToken).catch(() => undefined)
+  }, [])
+
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout }),
+    [user, loading, login, register, logout],
+  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
