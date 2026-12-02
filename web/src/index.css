@@ -1,22 +1,68 @@
 @import 'tailwindcss';
 
-/* Design tokens: one place to change the look of the whole app. */
+/*
+ * Design tokens. Every color in the app comes from these variables, so the dark
+ * and light themes are just two sets of values. Components use Tailwind classes
+ * like bg-panel or text-ink-muted, which point here.
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-surface: #0b0f17;
-  --color-panel: #121826;
-  --color-panel-raised: #182033;
-  --color-line: #232c3f;
-  --color-ink: #e6eaf2;
-  --color-ink-muted: #8b95a8;
-  --color-accent: #4f8cff;
-  --color-gain: #22c55e;
-  --color-loss: #ef4444;
-  --color-paper: #f5b544;
-  /* Chart series, validated for colour-blind separation on the dark surface. */
-  --color-series-1: #338ced;
-  --color-series-2: #e76624;
-  --color-series-3: #00a888;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-paper: var(--paper);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+}
+
+/* Light is the base theme; dark overrides it. The app picks one from the system setting. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --surface: #eef0f3;
+  --panel: #ffffff;
+  --panel-2: #f6f7f9;
+  --line: #dde1e6;
+  --line-strong: #c5cbd3;
+  --ink: #17191c;
+  --ink-muted: #5b626c;
+  --accent: #0a58ca;
+  --gain: #11753a;
+  --loss: #c0262d;
+  --paper: #8a5a00;
+  /* Chart series, validated for colour-blind separation on this surface. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #0d0f12;
+  --panel: #14171b;
+  --panel-2: #1a1e23;
+  --line: #252a31;
+  --line-strong: #343a43;
+  --ink: #e2e5e9;
+  --ink-muted: #8b929c;
+  --accent: #4d94ff;
+  --gain: #2fb267;
+  --loss: #eb5757;
+  --paper: #d6a443;
+  /* Chart series, validated for colour-blind separation on this surface. */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
 }
 
 html,
@@ -27,4 +73,13 @@ body,
 
 body {
   @apply bg-surface text-ink font-sans antialiased;
+  font-size: 13px;
+  line-height: 1.45;
+  font-feature-settings: 'tnum';
+}
+
+/* Numbers line up in columns. */
+.num {
+  @apply font-mono tabular-nums;
+  letter-spacing: -0.01em;
 }

@@ -2,11 +2,10 @@
 export function PaperBadge() {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-paper/40 bg-paper/10 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-paper"
+      className="inline-flex h-5 items-center border border-paper/60 px-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-paper"
       title="Paper trading: simulated orders, no real money"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-paper" aria-hidden />
-      PAPER
+      Paper account
     </span>
   )
 }

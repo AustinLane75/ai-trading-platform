@@ -3,13 +3,13 @@ import type { Column } from '../components/Table'
 import { dateTime, money, num, plTone, signedMoney, signedPct } from '../lib/format'
 
 export const positionColumns: Column<Position>[] = [
-  { header: 'Symbol', cell: (p) => <span className="font-medium">{p.symbol}</span> },
+  { header: 'Symbol', cell: (p) => <span className="font-semibold">{p.symbol}</span> },
   { header: 'Qty', cell: (p) => num(p.qty, 4), align: 'right' },
-  { header: 'Avg entry', cell: (p) => money(p.avg_entry_price), align: 'right' },
-  { header: 'Price', cell: (p) => money(p.current_price), align: 'right' },
-  { header: 'Market value', cell: (p) => money(p.market_value), align: 'right' },
+  { header: 'Avg cost', cell: (p) => money(p.avg_entry_price), align: 'right' },
+  { header: 'Last', cell: (p) => money(p.current_price), align: 'right' },
+  { header: 'Mkt value', cell: (p) => money(p.market_value), align: 'right' },
   {
-    header: 'Today',
+    header: 'Day gain',
     cell: (p) => (
       <span className={plTone(p.unrealized_intraday_pl)}>
         {signedMoney(p.unrealized_intraday_pl)}
@@ -18,45 +18,55 @@ export const positionColumns: Column<Position>[] = [
     align: 'right',
   },
   {
-    header: 'Unrealized P&L',
-    cell: (p) => (
-      <span className={plTone(p.unrealized_pl)}>
-        {signedMoney(p.unrealized_pl)}{' '}
-        <span className="text-xs">({signedPct(p.unrealized_pl_pct)})</span>
-      </span>
-    ),
+    header: 'Total gain',
+    cell: (p) => <span className={plTone(p.unrealized_pl)}>{signedMoney(p.unrealized_pl)}</span>,
+    align: 'right',
+  },
+  {
+    header: 'Total %',
+    cell: (p) => <span className={plTone(p.unrealized_pl)}>{signedPct(p.unrealized_pl_pct)}</span>,
     align: 'right',
   },
 ]
 
 const statusTone: Record<string, string> = {
-  filled: 'text-gain',
+  filled: 'text-ink',
   canceled: 'text-ink-muted',
   expired: 'text-ink-muted',
   rejected: 'text-loss',
 }
 
 export const orderColumns: Column<Order>[] = [
-  { header: 'Submitted', cell: (o) => dateTime(o.submitted_at ?? o.created_at) },
-  { header: 'Symbol', cell: (o) => <span className="font-medium">{o.symbol}</span> },
   {
-    header: 'Side',
+    header: 'Time',
+    cell: (o) => <span className="num">{dateTime(o.submitted_at ?? o.created_at)}</span>,
+  },
+  { header: 'Symbol', cell: (o) => <span className="font-semibold">{o.symbol}</span> },
+  {
+    header: 'Action',
     cell: (o) => (
-      <span className={o.side === 'buy' ? 'text-gain' : 'text-loss'}>{o.side.toUpperCase()}</span>
+      <span className={o.side === 'buy' ? 'text-gain' : 'text-loss'}>
+        {o.side === 'buy' ? 'Buy' : 'Sell'}
+      </span>
     ),
   },
-  { header: 'Type', cell: (o) => o.type },
+  {
+    header: 'Type',
+    cell: (o) => <span className="capitalize">{o.type.replaceAll('_', ' ')}</span>,
+  },
   {
     header: 'Qty',
     cell: (o) => (o.qty != null ? num(o.qty, 4) : money(o.notional)),
     align: 'right',
   },
   { header: 'Filled', cell: (o) => num(o.filled_qty, 4), align: 'right' },
-  { header: 'Avg fill', cell: (o) => money(o.filled_avg_price), align: 'right' },
+  { header: 'Avg price', cell: (o) => money(o.filled_avg_price), align: 'right' },
   {
     header: 'Status',
     cell: (o) => (
-      <span className={statusTone[o.status] ?? 'text-ink'}>{o.status.replaceAll('_', ' ')}</span>
+      <span className={`capitalize ${statusTone[o.status] ?? 'text-ink'}`}>
+        {o.status.replaceAll('_', ' ')}
+      </span>
     ),
   },
 ]

@@ -12,25 +12,25 @@ import type { EquityHistory } from '../api/client'
 import { money, moneyCompact, shortDate, signedMoney } from '../lib/format'
 import { ChartTooltip } from './ChartTooltip'
 
-const LINE = 'var(--color-series-1)'
+const LINE = 'var(--series-1)'
 
 export function EquityChart({ history }: { history: EquityHistory }) {
   if (history.points.length < 2) {
     return (
-      <p className="py-16 text-center text-sm text-ink-muted">
+      <p className="py-16 text-center text-ink-muted">
         Not enough history yet. Check back after a trading day.
       </p>
     )
   }
   return (
-    <div className="h-72" role="img" aria-label="Account equity over time">
+    <div className="h-[260px]" role="img" aria-label="Account equity over time">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={history.points} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-          <CartesianGrid stroke="var(--color-line)" vertical={false} />
+        <LineChart data={history.points} margin={{ top: 8, right: 20, bottom: 0, left: 8 }}>
+          <CartesianGrid stroke="var(--line)" vertical={false} />
           <XAxis
             dataKey="timestamp"
             tickFormatter={shortDate}
-            tick={{ fill: 'var(--color-ink-muted)', fontSize: 11 }}
+            tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
             axisLine={false}
             tickLine={false}
             minTickGap={40}
@@ -38,19 +38,19 @@ export function EquityChart({ history }: { history: EquityHistory }) {
           <YAxis
             domain={['auto', 'auto']}
             tickFormatter={moneyCompact}
-            tick={{ fill: 'var(--color-ink-muted)', fontSize: 11 }}
+            tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
             axisLine={false}
             tickLine={false}
             width={64}
           />
           <ReferenceLine
             y={history.base_value}
-            stroke="var(--color-ink-muted)"
+            stroke="var(--ink-muted)"
             strokeDasharray="3 4"
             strokeOpacity={0.6}
           />
           <Tooltip
-            cursor={{ stroke: 'var(--color-ink-muted)', strokeWidth: 1 }}
+            cursor={{ stroke: 'var(--ink-muted)', strokeWidth: 1 }}
             content={({ active, payload }) => {
               const point = active ? payload?.[0]?.payload : null
               if (!point) return null
@@ -71,7 +71,7 @@ export function EquityChart({ history }: { history: EquityHistory }) {
             stroke={LINE}
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-panel)' }}
+            activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--panel)' }}
             isAnimationActive={false}
           />
         </LineChart>

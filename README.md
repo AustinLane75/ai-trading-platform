@@ -23,6 +23,17 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Market Scanner: a watchlist (20 liquid ETFs and large caps to start) with daily RSI, MACD and 200-day trend, and a price chart with 50/200-day averages
 - Daily price bars cached in PostgreSQL; a background worker refreshes them at 4:30 PM New York time on weekdays
 
+**Interface**
+- Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
+- Follows your computer's light or dark setting, with a switch in the top bar to force either one
+- IBM Plex Sans and Mono fonts and Lucide icons, both free and bundled with the app (no external requests)
+
+| Light | Dark |
+| --- | --- |
+| ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
+
+_Screenshots use simulated test data._
+
 ## Run it locally
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Git. Nothing in Phase 1 needs a paid service or an API key.

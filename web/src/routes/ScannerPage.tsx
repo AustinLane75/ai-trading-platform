@@ -1,9 +1,10 @@
+import { Plus, RefreshCw, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../api/client'
 import type { SymbolSummary } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
-import { PageHeader, Panel } from '../components/Panel'
+import { PageHeader, Panel, buttonClass, inputClass, primaryButtonClass } from '../components/Panel'
 import { PriceChart } from '../components/PriceChart'
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
@@ -74,15 +75,8 @@ export function ScannerPage() {
     })
 
   const columns: Column<SymbolSummary>[] = [
-    {
-      header: 'Symbol',
-      cell: (s) => (
-        <span className={`font-medium ${s.symbol === symbol ? 'text-accent' : ''}`}>
-          {s.symbol}
-        </span>
-      ),
-    },
-    { header: 'Last close', cell: (s) => money(s.last_close), align: 'right' },
+    { header: 'Symbol', cell: (s) => <span className="font-semibold">{s.symbol}</span> },
+    { header: 'Last', cell: (s) => money(s.last_close), align: 'right' },
     {
       header: 'Change',
       cell: (s) => <span className={plTone(s.change_pct)}>{signedPct(s.change_pct)}</span>,
@@ -93,15 +87,17 @@ export function ScannerPage() {
       cell: (s) => <span className={rsiTone(s.rsi_14)}>{num(s.rsi_14, 1)}</span>,
       align: 'right',
     },
+    { header: '50-day', cell: (s) => money(s.sma_50), align: 'right' },
+    { header: '200-day', cell: (s) => money(s.sma_200), align: 'right' },
     {
       header: 'Trend',
       cell: (s) =>
         s.above_sma_200 == null ? (
           <span className="text-ink-muted">—</span>
         ) : s.above_sma_200 ? (
-          <span className="text-gain">▲ Above 200-day</span>
+          <span className="text-gain">Above 200-day</span>
         ) : (
-          <span className="text-loss">▼ Below 200-day</span>
+          <span className="text-loss">Below 200-day</span>
         ),
     },
     {
@@ -110,7 +106,9 @@ export function ScannerPage() {
         s.macd_hist == null ? (
           '—'
         ) : (
-          <span className={plTone(s.macd_hist)}>{s.macd_hist > 0 ? 'Bullish' : 'Bearish'}</span>
+          <span className={plTone(s.macd_hist)}>
+            {s.macd_hist > 0 ? 'Above signal' : 'Below signal'}
+          </span>
         ),
     },
     {
@@ -123,9 +121,10 @@ export function ScannerPage() {
             e.stopPropagation()
             void remove(s.symbol)
           }}
-          className="text-ink-muted hover:text-loss"
+          title={`Remove ${s.symbol}`}
+          className="inline-grid h-5 w-5 place-items-center text-ink-muted hover:text-loss"
         >
-          ✕
+          <X size={13} strokeWidth={1.75} aria-hidden />
         </button>
       ),
       align: 'right',
@@ -137,25 +136,26 @@ export function ScannerPage() {
     summary.data && summary.data.length > 0 && summary.data.every((s) => !s.as_of)
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Market Scanner"
-        subtitle="Your watchlist with daily indicators. Strategy signals arrive in Phase 3."
+        subtitle="Daily indicators for your watchlist · strategy signals arrive in Phase 3"
         action={
           <div className="flex items-center gap-2">
-            <form onSubmit={add} className="flex items-center gap-2">
+            <form onSubmit={add} className="flex items-center gap-1">
               <input
                 aria-label="Add symbol"
-                placeholder="Add symbol"
+                placeholder="Symbol"
                 value={newSymbol}
                 onChange={(e) => setNewSymbol(e.target.value)}
-                className="w-28 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm uppercase outline-none placeholder:normal-case focus:border-accent"
+                className={`${inputClass} w-24 uppercase placeholder:normal-case`}
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-md border border-line px-3 py-1.5 text-sm text-ink-muted hover:text-ink disabled:opacity-60"
+                className={`${buttonClass} inline-flex items-center gap-1`}
               >
+                <Plus size={13} strokeWidth={1.75} aria-hidden />
                 Add
               </button>
             </form>
@@ -163,28 +163,35 @@ export function ScannerPage() {
               type="button"
               onClick={() => void sync()}
               disabled={busy}
-              className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+              className={`${primaryButtonClass} inline-flex items-center gap-1.5`}
             >
-              {busy ? 'Working…' : 'Sync prices'}
+              <RefreshCw
+                size={13}
+                strokeWidth={1.75}
+                className={busy ? 'animate-spin' : ''}
+                aria-hidden
+              />
+              {busy ? 'Syncing…' : 'Sync prices'}
             </button>
           </div>
         }
       />
       {message && (
-        <p
-          role="status"
-          className={`mb-4 text-sm ${message.tone === 'ok' ? 'text-ink-muted' : 'text-loss'}`}
-        >
+        <p role="status" className={message.tone === 'ok' ? 'text-ink-muted' : 'text-loss'}>
           {message.text}
         </p>
       )}
       {error ? (
         <ErrorState error={error} onRetry={summary.reload} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-          <Panel className="xl:col-span-3" title={watchlist?.name ?? 'Watchlist'}>
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+          <Panel
+            className="xl:col-span-3"
+            title={`${watchlist?.name ?? 'Watchlist'}${summary.data ? ` (${summary.data.length})` : ''}`}
+            flush
+          >
             {nothingCached && (
-              <p className="mb-3 text-sm text-paper">
+              <p className="border-b border-line px-3 py-2 text-paper">
                 No prices downloaded yet. Click “Sync prices”.
               </p>
             )}
@@ -193,6 +200,7 @@ export function ScannerPage() {
                 columns={columns}
                 rows={summary.data}
                 rowKey={(s) => s.symbol}
+                selectedKey={symbol}
                 empty="Your watchlist is empty. Add a symbol above."
                 onRowClick={(s) => setSelected(s.symbol)}
               />
@@ -200,11 +208,9 @@ export function ScannerPage() {
               <Loading />
             )}
           </Panel>
-          <Panel className="xl:col-span-2" title={symbol ? `${symbol} · daily` : 'Chart'}>
+          <Panel className="xl:col-span-2" title={symbol ? `${symbol} · Daily` : 'Chart'}>
             {!symbol ? (
-              <p className="py-16 text-center text-sm text-ink-muted">
-                Sync prices, then pick a symbol.
-              </p>
+              <p className="py-16 text-center text-ink-muted">Sync prices, then pick a symbol.</p>
             ) : bars.error ? (
               <ErrorState error={bars.error} />
             ) : bars.data && bars.data.length ? (

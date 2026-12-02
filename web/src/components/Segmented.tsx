@@ -1,4 +1,4 @@
-/** A small row of toggle buttons, e.g. chart periods. */
+/** A row of joined toggle buttons, e.g. chart periods. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -11,19 +11,15 @@ export function Segmented<T extends string>({
   label: string
 }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex rounded-md border border-line p-0.5"
-    >
-      {options.map((option) => (
+    <div role="group" aria-label={label} className="inline-flex border border-line-strong">
+      {options.map((option, i) => (
         <button
           key={option}
           type="button"
           aria-pressed={option === value}
           onClick={() => onChange(option)}
-          className={`rounded px-2.5 py-1 text-xs transition-colors ${
-            option === value ? 'bg-panel-raised text-ink' : 'text-ink-muted hover:text-ink'
+          className={`h-6 px-2 text-[11px] font-medium uppercase ${i > 0 ? 'border-l border-line-strong' : ''} ${
+            option === value ? 'bg-ink text-surface' : 'text-ink-muted hover:text-ink'
           }`}
         >
           {option}

@@ -15,28 +15,33 @@ export function TradeHistoryPage() {
   const orders = useApi(() => api.orders(filter, 200), [filter])
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Trade History"
-        subtitle="Orders in your Alpaca paper account, newest first."
-        action={
-          <Segmented label="Order status" options={FILTERS} value={filter} onChange={setFilter} />
-        }
+        subtitle="Orders in your Alpaca paper account, newest first"
       />
-      <Panel>
-        {orders.error ? (
-          <ErrorState error={orders.error} onRetry={orders.reload} />
-        ) : orders.data ? (
-          <Table
-            columns={orderColumns}
-            rows={orders.data}
-            rowKey={(o) => o.id}
-            empty="No orders match this filter."
-          />
-        ) : (
-          <Loading />
-        )}
-      </Panel>
+      {orders.error ? (
+        <ErrorState error={orders.error} onRetry={orders.reload} />
+      ) : (
+        <Panel
+          title="Orders"
+          action={
+            <Segmented label="Order status" options={FILTERS} value={filter} onChange={setFilter} />
+          }
+          flush
+        >
+          {orders.data ? (
+            <Table
+              columns={orderColumns}
+              rows={orders.data}
+              rowKey={(o) => o.id}
+              empty="No orders match this filter."
+            />
+          ) : (
+            <Loading />
+          )}
+        </Panel>
+      )}
     </div>
   )
 }
