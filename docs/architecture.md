@@ -25,16 +25,31 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 6 | AI proposes, deterministic code decides, risk engine approves | AI output is not reproducible and must never place orders |
 | 7 | Tests run against real PostgreSQL built from the migrations | A broken migration fails the tests |
 | 8 | Our own `BrokerClient` / `MarketDataClient` interfaces wrap alpaca-py | Tests use fakes; the rest of the code never imports the SDK; another broker can be added later |
-| 9 | Alpaca client hard-coded to `paper=True`; no order-placing method until Phase 3 | Phase 2 cannot trade, even by mistake |
+| 9 | Alpaca client hard-coded to `paper=True`; the API has no order endpoint, only the worker places orders | Nothing a browser sends can place an order directly |
 | 10 | Daily bars, split- and dividend-adjusted, re-downloaded for a 2-year window on each sync | Adjusted history changes after corporate actions; a full window keeps the cache correct and fits the free plan's limits |
 | 11 | Indicators are pure functions that only look backwards (tested) | The same code will run in backtests without look-ahead bias |
 | 12 | Equity chart comes from Alpaca's portfolio history endpoint | Accurate from day one, no snapshot job needed yet |
+| 13 | Strategy rules are pure functions of bars (`engine/rules.py`) | The same code runs live and in Phase 4 backtests, tested for no look-ahead |
+| 14 | Signals on the daily close, orders after the next open | Daily bars are only final after the close; market orders never sit queued overnight |
+| 15 | Simple market entry, then a separate GTC stop once filled (not bracket orders) | Alpaca's docs don't clearly specify bracket time-in-force rules for paper; separate orders are fully documented and easy to reconcile |
+| 16 | Risk engine is a pure function `check_order(intent, account, limits)`; buys must pass every rule, sells only need shares to sell | Easy to test exhaustively; it knows nothing about strategies or AI, so neither can talk it out of a rule |
+| 17 | Order rows are saved before sending, with a deterministic `client_order_id`; reconcile looks orders up by that id | A crash mid-send never causes a second order |
+| 18 | One live position per strategy and symbol, enforced by a partial unique index | Duplicate protection holds even if two jobs ever overlap |
+| 19 | Kill switch keeps stop-losses in place unless you also choose "sell everything" | Halting new trades shouldn't leave held positions unprotected |
+| 20 | Strategy configs are versioned and immutable; each decision records its version | Every trade traces back to the exact rules that made it |
+
+## Known limits (Phase 3)
+
+- Shares are sized from the previous close. If the stock gaps at the open, the fill price differs; the stop is then set from the real fill price.
+- Alpaca paper trading does not simulate slippage, fees or market impact, so paper results will look a little better than live would.
+- All users share the one Alpaca paper account in `.env`. "Sell everything" on the kill switch sells every position in that account. Per-user broker accounts come before any multi-user launch.
+- A strategy only sells shares it bought itself; positions you open by hand in Alpaca are never touched (except by "sell everything").
 
 ## Roadmap
 
 1. **Foundation** (done): Compose, FastAPI, PostgreSQL + Alembic, auth, web shell, CI.
-2. **Market data and portfolio** (this phase): Alpaca paper account sync, daily bars cache, indicators, live dashboard.
-3. **Strategy engine and risk**: built-in swing strategy, risk engine, execution, kill switch, decision log.
+2. **Market data and portfolio** (done): Alpaca paper account sync, daily bars cache, indicators, live dashboard.
+3. **Strategy engine and risk** (this phase): built-in swing strategy, risk engine, execution, kill switch, decision log.
 4. **Backtesting**: costs, slippage, walk-forward splits, metrics vs SPY.
 5. **AI**: strategy builder with Structured Outputs, trade explanations, then news and briefing.
 

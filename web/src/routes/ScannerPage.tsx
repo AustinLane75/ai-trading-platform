@@ -139,7 +139,7 @@ export function ScannerPage() {
     <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Market Scanner"
-        subtitle="Daily indicators for your watchlist · strategy signals arrive in Phase 3"
+        subtitle="Daily indicators for your watchlist. Active strategies scan these symbols."
         action={
           <div className="flex items-center gap-2">
             <form onSubmit={add} className="flex items-center gap-1">

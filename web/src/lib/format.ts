@@ -47,3 +47,14 @@ export const marketTime = (iso: string, withDay = false) =>
     hour: 'numeric',
     minute: '2-digit',
   })} ET`
+
+/** A calendar date with no time ("2026-11-30"), shown as-is in every timezone. */
+export const tradingDay = (day: string | null) =>
+  day
+    ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
+        timeZone: 'UTC',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '—'

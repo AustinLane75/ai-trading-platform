@@ -17,11 +17,21 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Automated tests and linting for both apps, run on every pull request
 
 **Phase 2: market data and portfolio**
-- Read-only connection to your Alpaca paper account (it cannot place orders yet)
+- Connection to your Alpaca paper account
 - Dashboard: equity, today's and overall P&L, equity chart, open positions, recent orders, market open/closed
 - Portfolio and Trade History pages
 - Market Scanner: a watchlist (20 liquid ETFs and large caps to start) with daily RSI, MACD and 200-day trend, and a price chart with 50/200-day averages
 - Daily price bars cached in PostgreSQL; a background worker refreshes them at 4:30 PM New York time on weekdays
+
+**Phase 3: strategies and risk engine (paper trades)**
+- One built-in swing strategy, **Trend pullback**: buy a pullback in an uptrend (price and 50-day above 200-day, RSI dips under 40, MACD turning up); sell on RSI above 70, a close below the 50-day, or after 20 trading days. Every number is editable, and each edit is saved as a new version.
+- Strategies start as **drafts** and never trade until you press **Activate**. Pause stops new buys; open positions keep their stops and exit rules.
+- **Risk engine** checks every buy against hard limits you set on the Settings page: largest position (10%), total invested (100%, no margin), daily loss limit (3%), open positions (10), plus market hours, tradable symbol and no duplicate positions. Strategies and AI cannot change these limits.
+- **Kill switch** on the Settings page: blocks all new buys at once; optionally sells everything in the paper account.
+- **Stop-loss** on every position: a GTC stop order at Alpaca, entry minus 2 × ATR, placed as soon as the entry fills.
+- **Decision log**: every signal with its reasons, and every risk rejection with the rule that blocked it.
+- **Preview signals**: a dry run of a strategy on today's bars, placing nothing.
+- Worker schedule (New York time, weekdays): 4:30 PM download bars and check strategies; every 5 minutes while the market is open, send approved orders and track fills.
 
 **Interface**
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
@@ -31,6 +41,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | Light | Dark |
 | --- | --- |
 | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
+| ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 
 _Screenshots use simulated test data._
 
@@ -91,8 +102,13 @@ ai-trading-platform/
 │   │   ├── api/v1/         # HTTP endpoints (thin: they call modules)
 │   │   └── modules/        # business logic, one folder per module
 │   │       ├── auth/       # users and sign-in
-│   │       ├── broker/     # Alpaca paper account (read-only for now)
+│   │       ├── audit/      # append-only log of important actions
+│   │       ├── broker/     # Alpaca paper account
+│   │       ├── engine/     # strategy rules as pure functions (shared with backtests)
+│   │       ├── execution/  # decisions, orders, fills, stop-losses
 │   │       ├── market_data/# daily bars cache and indicators
+│   │       ├── risk/       # hard limits and the kill switch
+│   │       ├── strategies/ # strategy configs, versions, status
 │   │       └── watchlists/ # symbols each user follows
 │   ├── migrations/         # Alembic database migrations
 │   └── tests/
