@@ -14,6 +14,9 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ.setdefault("JWT_SECRET", "test-secret-that-is-long-enough-for-hs256-signing")
 os.environ["ENVIRONMENT"] = "test"
 os.environ["ALLOW_REGISTRATION"] = "true"
+# Tests never talk to the real Alpaca.
+os.environ["ALPACA_API_KEY"] = ""
+os.environ["ALPACA_SECRET_KEY"] = ""
 
 from collections.abc import Iterator  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -26,6 +29,10 @@ from sqlalchemy import text  # noqa: E402
 
 from app.core.db import engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modules.broker.client import get_broker  # noqa: E402
+from app.modules.broker.fake import FakeBroker  # noqa: E402
+from app.modules.market_data.client import get_market_data  # noqa: E402
+from app.modules.market_data.fake import FakeMarketData  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -43,11 +50,32 @@ def migrated_database() -> Iterator[None]:
 def clean_tables() -> Iterator[None]:
     yield
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users, refresh_tokens CASCADE"))
+        conn.execute(
+            text("TRUNCATE users, refresh_tokens, watchlists, watchlist_symbols, bars CASCADE")
+        )
 
 
 @pytest.fixture
-def client() -> TestClient:
+def broker() -> FakeBroker:
+    return FakeBroker()
+
+
+@pytest.fixture
+def market_data() -> FakeMarketData:
+    return FakeMarketData()
+
+
+@pytest.fixture
+def client(broker: FakeBroker, market_data: FakeMarketData) -> Iterator[TestClient]:
+    app.dependency_overrides[get_broker] = lambda: broker
+    app.dependency_overrides[get_market_data] = lambda: market_data
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def unconfigured_client() -> TestClient:
+    """A client using the real dependencies, with no Alpaca keys set."""
     return TestClient(app)
 
 
@@ -68,3 +96,8 @@ def tokens(client: TestClient, registered_user: dict[str, str]) -> dict[str, str
     response = client.post("/api/v1/auth/login", json=registered_user)
     assert response.status_code == 200
     return response.json()
+
+
+@pytest.fixture
+def auth(tokens: dict[str, str]) -> dict[str, str]:
+    return {"Authorization": f"Bearer {tokens['access_token']}"}

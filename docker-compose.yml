@@ -1,4 +1,4 @@
-# Local development stack: PostgreSQL, the FastAPI backend and the React frontend.
+# Local development stack: PostgreSQL, the FastAPI API, the background worker and the React frontend.
 # Start everything with `make up` (or `docker compose up --build -d`).
 
 services:
@@ -31,11 +31,30 @@ services:
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     volumes:
       - ./backend:/app
     depends_on:
       db:
         condition: service_healthy
+
+  # Runs scheduled jobs (daily price sync now; strategies and orders in later phases).
+  worker:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trading}:${POSTGRES_PASSWORD:-trading}@db:5432/${POSTGRES_DB:-trading}
+    command: python -m app.worker
+    volumes:
+      - ./backend:/app
+    depends_on:
+      api:
+        condition: service_healthy  # the API applies migrations before it reports healthy
+    restart: unless-stopped
 
   web:
     build: ./web

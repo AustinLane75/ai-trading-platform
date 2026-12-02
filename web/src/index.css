@@ -13,6 +13,10 @@
   --color-gain: #22c55e;
   --color-loss: #ef4444;
   --color-paper: #f5b544;
+  /* Chart series, validated for colour-blind separation on the dark surface. */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
 }
 
 html,

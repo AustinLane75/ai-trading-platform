@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import decode_access_token
 from app.modules.auth.models import User
+from app.modules.broker.client import BrokerClient, get_broker
+from app.modules.market_data.client import MarketDataClient, get_market_data
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -36,3 +38,7 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+Broker = Annotated[BrokerClient, Depends(get_broker)]
+MarketData = Annotated[MarketDataClient, Depends(get_market_data)]

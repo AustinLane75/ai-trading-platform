@@ -6,14 +6,22 @@ A personal, **paper-trading-only** platform for building, backtesting and runnin
 
 The full design (architecture, database, API plan, risk controls and roadmap) is in [docs/architecture.md](docs/architecture.md).
 
-## What works today (Phase 1: foundation)
+## What works today
 
+**Phase 1: foundation**
 - FastAPI backend with versioned REST API under `/api/v1` and interactive docs at `/docs`
 - PostgreSQL with Alembic migrations
 - Account sign-up and sign-in with short-lived access tokens and rotating refresh tokens
-- React web app: dark theme, sign-in, the eight main pages (placeholders until their phase), PAPER badge, live API status
+- React web app: dark theme, sign-in, the eight main pages, PAPER badge, live API status
 - Docker Compose to run everything with one command
 - Automated tests and linting for both apps, run on every pull request
+
+**Phase 2: market data and portfolio**
+- Read-only connection to your Alpaca paper account (it cannot place orders yet)
+- Dashboard: equity, today's and overall P&L, equity chart, open positions, recent orders, market open/closed
+- Portfolio and Trade History pages
+- Market Scanner: a watchlist (20 liquid ETFs and large caps to start) with daily RSI, MACD and 200-day trend, and a price chart with 50/200-day averages
+- Daily price bars cached in PostgreSQL; a background worker refreshes them at 4:30 PM New York time on weekdays
 
 ## Run it locally
 
@@ -31,6 +39,15 @@ Then open:
 - Web app: http://localhost:5173 (click **Create one** to make your account)
 - API docs: http://localhost:8000/docs
 
+### Connect Alpaca paper trading (free)
+
+1. Create an account at [alpaca.markets](https://alpaca.markets) and open the **Paper Trading** dashboard (it starts with $100k of simulated money).
+2. Generate an API key and secret there.
+3. Put them in your `.env` as `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`, then run `make up` again.
+4. In the app, open **Market Scanner** and click **Sync prices** to download daily prices for your watchlist.
+
+The app only ever uses Alpaca's paper endpoint and the free IEX data feed. Paper fills are simulated: they ignore slippage, fees and market impact, so treat paper results as optimistic.
+
 After your account exists, set `ALLOW_REGISTRATION=false` in `.env` and run `make up` again so nobody else can sign up.
 
 No `make` (for example on Windows)? Use the commands inside the [Makefile](Makefile) directly, such as `docker compose up --build -d`.
@@ -39,7 +56,7 @@ No `make` (for example on Windows)? Use the commands inside the [Makefile](Makef
 
 | Command | What it does |
 | --- | --- |
-| `make up` / `make down` | Start / stop everything (your data is kept) |
+| `make up` / `make down` | Start / stop everything (your data is kept). Run `make up` after pulling new code. |
 | `make logs` | Follow logs from all services |
 | `make test` | Run backend and frontend tests |
 | `make lint` | Lint and type-check both apps |
@@ -51,24 +68,28 @@ No `make` (for example on Windows)? Use the commands inside the [Makefile](Makef
 
 ```
 ai-trading-platform/
-├── docker-compose.yml      # db, api, web
+├── docker-compose.yml      # db, api, worker, web
 ├── .env.example            # every setting, no real secrets
 ├── Makefile                # shortcuts above
 ├── docs/                   # design and decisions
 ├── backend/                # Python, FastAPI
 │   ├── app/
 │   │   ├── main.py         # creates the FastAPI app
+│   │   ├── worker.py       # scheduled jobs (python -m app.worker)
 │   │   ├── core/           # settings, database, security, logging
 │   │   ├── api/v1/         # HTTP endpoints (thin: they call modules)
 │   │   └── modules/        # business logic, one folder per module
-│   │       └── auth/       # models.py, schemas.py, service.py
+│   │       ├── auth/       # users and sign-in
+│   │       ├── broker/     # Alpaca paper account (read-only for now)
+│   │       ├── market_data/# daily bars cache and indicators
+│   │       └── watchlists/ # symbols each user follows
 │   ├── migrations/         # Alembic database migrations
 │   └── tests/
 └── web/                    # React, TypeScript, Vite, Tailwind
     └── src/
         ├── api/            # typed API client
         ├── auth/           # sign-in state
-        ├── components/     # shared UI pieces
+        ├── components/     # shared UI pieces and charts
         ├── layouts/        # app shell with sidebar
         └── routes/         # pages and navigation
 ```

@@ -30,15 +30,124 @@ export interface Health {
   status: string
   database: string
   trading_mode: 'paper'
+  broker: 'configured' | 'not_configured'
   version: string
+}
+
+export interface Account {
+  environment: 'paper'
+  status: string
+  currency: string
+  equity: number
+  last_equity: number
+  cash: number
+  buying_power: number
+  long_market_value: number
+  day_pl: number
+  day_pl_pct: number
+  trading_blocked: boolean
+  account_blocked: boolean
+}
+
+export interface Position {
+  symbol: string
+  side: string
+  qty: number
+  avg_entry_price: number
+  current_price: number
+  market_value: number
+  cost_basis: number
+  unrealized_pl: number
+  unrealized_pl_pct: number
+  unrealized_intraday_pl: number
+  change_today_pct: number
+}
+
+export interface Order {
+  id: string
+  client_order_id: string
+  symbol: string
+  side: string
+  type: string
+  status: string
+  time_in_force: string
+  qty: number | null
+  notional: number | null
+  filled_qty: number
+  filled_avg_price: number | null
+  limit_price: number | null
+  stop_price: number | null
+  created_at: string
+  submitted_at: string | null
+  filled_at: string | null
+}
+
+export type Period = '1W' | '1M' | '3M' | '6M' | '1A'
+
+export interface EquityHistory {
+  period: Period
+  timeframe: string
+  base_value: number
+  points: { timestamp: string; equity: number; profit_loss: number; profit_loss_pct: number }[]
+}
+
+export interface MarketClock {
+  timestamp: string
+  is_open: boolean
+  next_open: string
+  next_close: string
+}
+
+export interface Watchlist {
+  id: string
+  name: string
+  symbols: string[]
+}
+
+export interface Bar {
+  ts: string
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
+  sma_50: number | null
+  sma_200: number | null
+  ema_20: number | null
+  rsi_14: number | null
+  macd: number | null
+  macd_signal: number | null
+  macd_hist: number | null
+  atr_14: number | null
+}
+
+export interface SymbolSummary {
+  symbol: string
+  as_of: string | null
+  last_close: number | null
+  change_pct: number | null
+  sma_50: number | null
+  sma_200: number | null
+  rsi_14: number | null
+  macd_hist: number | null
+  atr_14: number | null
+  above_sma_200: boolean | null
+}
+
+export interface SyncResult {
+  symbols: number
+  bars_written: number
+  missing: string[]
 }
 
 export class ApiError extends Error {
   readonly status: number
+  readonly code?: string
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message)
     this.status = status
+    this.code = code
   }
 }
 
@@ -63,14 +172,16 @@ export const tokens = {
 
 async function errorFrom(response: Response): Promise<ApiError> {
   let message = `Request failed (${response.status})`
+  let code: string | undefined
   try {
     const body = await response.json()
     if (typeof body.detail === 'string') message = body.detail
     else if (Array.isArray(body.detail) && body.detail[0]?.msg) message = body.detail[0].msg
+    if (typeof body.code === 'string') code = body.code
   } catch {
     // Body was not JSON; keep the generic message.
   }
-  return new ApiError(response.status, message)
+  return new ApiError(response.status, message, code)
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -126,6 +237,27 @@ export const api = {
     }),
   register: (email: string, password: string) =>
     request<User>('/auth/register', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  account: () => request<Account>('/account'),
+  positions: () => request<Position[]>('/portfolio/positions'),
+  equityHistory: (period: Period) =>
+    request<EquityHistory>(`/portfolio/equity-history?period=${period}`),
+  orders: (status: 'open' | 'closed' | 'all', limit = 50) =>
+    request<Order[]>(`/orders?status=${status}&limit=${limit}`),
+  clock: () => request<MarketClock>('/market/clock'),
+  watchlists: () => request<Watchlist[]>('/watchlists'),
+  addSymbol: (watchlistId: string, symbol: string) =>
+    request<Watchlist>(`/watchlists/${watchlistId}/symbols`, {
+      method: 'POST',
+      body: JSON.stringify({ symbol }),
+    }),
+  removeSymbol: (watchlistId: string, symbol: string) =>
+    request<Watchlist>(`/watchlists/${watchlistId}/symbols/${encodeURIComponent(symbol)}`, {
+      method: 'DELETE',
+    }),
+  bars: (symbol: string, limit = 250) =>
+    request<Bar[]>(`/market/bars/${encodeURIComponent(symbol)}?limit=${limit}`),
+  watchlistSummary: () => request<SymbolSummary[]>('/market/watchlist-summary'),
+  syncBars: () => request<SyncResult>('/market/sync', { method: 'POST' }),
   logout: (refreshToken: string) =>
     request<void>('/auth/logout', {
       method: 'POST',

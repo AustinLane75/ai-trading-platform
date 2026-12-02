@@ -8,8 +8,8 @@ setup: ## Create .env with a fresh random JWT secret (safe to re-run)
 	@if [ -f .env ]; then echo ".env already exists, leaving it alone"; else \
 		python3 scripts/make_env.py; fi
 
-up: ## Build and start db, api and web
-	docker compose up --build -d
+up: ## Build and start everything (also picks up new dependencies)
+	docker compose up --build -d --renew-anon-volumes
 	@echo "Web: http://localhost:5173   API docs: http://localhost:8000/docs"
 
 down: ## Stop everything (data is kept)
