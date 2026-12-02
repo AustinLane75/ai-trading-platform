@@ -4,9 +4,8 @@ import { api } from '../api/client'
 import type { Period } from '../api/client'
 import { EquityChart } from '../components/EquityChart'
 import { ErrorState, Loading } from '../components/ErrorState'
-import { PageHeader, Panel } from '../components/Panel'
+import { KeyValues, PageHeader, Panel, linkClass } from '../components/Panel'
 import { Segmented } from '../components/Segmented'
-import { StatCard } from '../components/StatCard'
 import { Table } from '../components/Table'
 import { orderColumns, positionColumns } from '../features/tables'
 import { useApi } from '../hooks/useApi'
@@ -21,15 +20,14 @@ export function DashboardPage() {
   // A year of history gives the "overall" P&L since the account's first value.
   const overall = useApi(() => api.equityHistory('1A'))
   const positions = useApi(() => api.positions())
-  const orders = useApi(() => api.orders('all', 5))
-  const clock = useApi(() => api.clock())
+  const orders = useApi(() => api.orders('all', 8))
 
   if (account.error) {
     return (
-      <>
+      <div className="mx-auto max-w-[1400px]">
         <PageHeader title="Dashboard" />
         <ErrorState error={account.error} onRetry={account.reload} />
-      </>
+      </div>
     )
   }
 
@@ -38,115 +36,105 @@ export function DashboardPage() {
   const overallPl = a && base ? a.equity - base : null
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader
-        title="Dashboard"
-        subtitle={
-          clock.data
-            ? clock.data.is_open
-              ? `Market open · closes ${new Date(clock.data.next_close).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
-              : `Market closed · opens ${new Date(clock.data.next_open).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
-            : undefined
-        }
-      />
+    <div className="mx-auto max-w-[1400px] space-y-3">
+      <PageHeader title="Dashboard" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Equity"
-          value={a ? money(a.equity) : '—'}
-          detail={a ? `Cash ${money(a.cash)}` : undefined}
-        />
-        <StatCard
-          label="Today"
-          value={a ? signedMoney(a.day_pl) : '—'}
-          detail={a ? signedPct(a.day_pl_pct) : undefined}
-          tone={plTone(a?.day_pl)}
-        />
-        <StatCard
-          label="Overall P&L"
-          value={signedMoney(overallPl)}
-          detail={
-            base && overallPl != null
-              ? `${signedPct(overallPl / base)} since ${money(base)}`
-              : undefined
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <Panel
+          className="lg:col-span-2"
+          title="Account value"
+          action={
+            <Segmented label="Chart period" options={PERIODS} value={period} onChange={setPeriod} />
           }
-          tone={plTone(overallPl)}
-        />
-        <StatCard
-          label="Invested"
-          value={a ? money(a.long_market_value) : '—'}
-          detail={
-            a && a.equity
-              ? `${((a.long_market_value / a.equity) * 100).toFixed(1)}% of equity`
-              : undefined
-          }
-        />
+        >
+          {history.error ? (
+            <ErrorState error={history.error} onRetry={history.reload} />
+          ) : history.data ? (
+            <EquityChart history={history.data} />
+          ) : (
+            <Loading />
+          )}
+        </Panel>
+        <Panel title="Balances" flush>
+          <KeyValues
+            rows={[
+              { label: 'Total equity', value: money(a?.equity) },
+              {
+                label: "Today's P&L",
+                value: a ? `${signedMoney(a.day_pl)} (${signedPct(a.day_pl_pct)})` : '—',
+                tone: plTone(a?.day_pl),
+              },
+              {
+                label: 'Overall P&L',
+                value:
+                  overallPl != null && base
+                    ? `${signedMoney(overallPl)} (${signedPct(overallPl / base)})`
+                    : '—',
+                tone: plTone(overallPl),
+                hint: base ? `Since starting value ${money(base)}` : undefined,
+              },
+              { label: 'Cash', value: money(a?.cash) },
+              { label: 'Buying power', value: money(a?.buying_power) },
+              { label: 'Long market value', value: money(a?.long_market_value) },
+              {
+                label: 'Invested',
+                value:
+                  a && a.equity ? `${((a.long_market_value / a.equity) * 100).toFixed(1)}%` : '—',
+              },
+            ]}
+          />
+        </Panel>
       </div>
 
       <Panel
-        className="mt-4"
-        title="Equity"
+        title={`Positions${positions.data ? ` (${positions.data.length})` : ''}`}
         action={
-          <Segmented label="Chart period" options={PERIODS} value={period} onChange={setPeriod} />
+          <Link to="/portfolio" className={`${linkClass} text-[12px]`}>
+            Portfolio
+          </Link>
         }
+        flush
       >
-        {history.error ? (
-          <ErrorState error={history.error} onRetry={history.reload} />
-        ) : history.data ? (
-          <EquityChart history={history.data} />
+        {positions.data ? (
+          <Table
+            columns={positionColumns}
+            rows={positions.data}
+            rowKey={(p) => p.symbol}
+            empty="No open positions. Strategies start trading in Phase 3."
+          />
+        ) : positions.error ? (
+          <div className="p-3">
+            <ErrorState error={positions.error} />
+          </div>
         ) : (
           <Loading />
         )}
       </Panel>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Panel
-          title="Open positions"
-          action={
-            <Link to="/portfolio" className="text-xs text-accent hover:underline">
-              View all
-            </Link>
-          }
-        >
-          {positions.data ? (
-            <Table
-              columns={positionColumns.filter((c) =>
-                ['Symbol', 'Market value', 'Unrealized P&L'].includes(c.header),
-              )}
-              rows={positions.data}
-              rowKey={(p) => p.symbol}
-              empty="No open positions. Strategies start trading in Phase 3."
-            />
-          ) : positions.error ? (
-            <ErrorState error={positions.error} />
-          ) : (
-            <Loading />
-          )}
-        </Panel>
-        <Panel
-          title="Recent orders"
-          action={
-            <Link to="/history" className="text-xs text-accent hover:underline">
-              View all
-            </Link>
-          }
-        >
-          {orders.data ? (
-            <Table
-              columns={orderColumns.filter((c) =>
-                ['Submitted', 'Symbol', 'Side', 'Status'].includes(c.header),
-              )}
-              rows={orders.data}
-              rowKey={(o) => o.id}
-              empty="No orders yet."
-            />
-          ) : orders.error ? (
+      <Panel
+        title="Recent orders"
+        action={
+          <Link to="/history" className={`${linkClass} text-[12px]`}>
+            Trade history
+          </Link>
+        }
+        flush
+      >
+        {orders.data ? (
+          <Table
+            columns={orderColumns}
+            rows={orders.data}
+            rowKey={(o) => o.id}
+            empty="No orders yet."
+          />
+        ) : orders.error ? (
+          <div className="p-3">
             <ErrorState error={orders.error} />
-          ) : (
-            <Loading />
-          )}
-        </Panel>
-      </div>
+          </div>
+        ) : (
+          <Loading />
+        )}
+      </Panel>
     </div>
   )
 }

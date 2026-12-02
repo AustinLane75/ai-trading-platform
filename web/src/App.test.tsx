@@ -28,7 +28,7 @@ describe('app shell', () => {
     mockApi({})
     renderAt('/')
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.getByText('PAPER')).toBeInTheDocument()
+    expect(screen.getByText('Paper account')).toBeInTheDocument()
   })
 
   it('signs in and shows every navigation item and the paper badge', async () => {
@@ -47,7 +47,7 @@ describe('app shell', () => {
     for (const item of NAV_ITEMS) {
       expect(nav).toHaveTextContent(item.label)
     }
-    expect(screen.getByText('PAPER')).toBeInTheDocument()
+    expect(screen.getByText('Paper account')).toBeInTheDocument()
     expect(await screen.findByText('API online')).toBeInTheDocument()
     expect(tokens.refreshToken()).toBe('r')
   })

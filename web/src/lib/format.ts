@@ -38,3 +38,12 @@ export const dateTime = (iso: string | null) =>
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
+/** Market times are shown in New York time, the exchange's own clock. */
+export const marketTime = (iso: string, withDay = false) =>
+  `${new Date(iso).toLocaleString('en-US', {
+    timeZone: 'America/New_York',
+    ...(withDay ? { weekday: 'short' } : {}),
+    hour: 'numeric',
+    minute: '2-digit',
+  })} ET`

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { Logo } from '../components/Logo'
 import { PaperBadge } from '../components/PaperBadge'
+import { inputClass, linkClass, primaryButtonClass } from '../components/Panel'
 
 const MIN_PASSWORD = 12
 
@@ -35,60 +35,56 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
   }
 
-  const input =
-    'mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30'
-
   return (
-    <div className="grid min-h-full place-items-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center justify-between">
-          <Logo />
-          <PaperBadge />
-        </div>
-        <form
-          onSubmit={onSubmit}
-          className="rounded-xl border border-line bg-panel p-6 shadow-xl shadow-black/20"
-        >
-          <h1 className="text-lg font-semibold">
+    <div className="flex min-h-full flex-col">
+      <header className="flex h-11 items-center gap-3 border-b border-line bg-panel-2 px-4">
+        <span className="text-[14px] font-semibold tracking-tight">AI Trading</span>
+        <PaperBadge />
+      </header>
+      <div className="flex flex-1 items-start justify-center px-4 pt-[12vh]">
+        <form onSubmit={onSubmit} className="w-full max-w-[360px] border border-line bg-panel">
+          <h1 className="border-b border-line bg-panel-2 px-4 py-2.5 text-[15px] font-semibold">
             {isRegister ? 'Create your account' : 'Sign in'}
           </h1>
-          <label className="mt-5 block text-sm text-ink-muted">
-            Email
-            <input
-              className={input}
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          <label className="mt-4 block text-sm text-ink-muted">
-            Password
-            <input
-              className={input}
-              type="password"
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          {error && (
-            <p role="alert" className="mt-4 text-sm text-loss">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-6 w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition hover:bg-accent/90 disabled:opacity-60"
-          >
-            {submitting ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
-          </button>
-          <p className="mt-4 text-center text-sm text-ink-muted">
+          <div className="space-y-3 p-4">
+            <label className="block text-ink-muted">
+              Email
+              <input
+                className={`${inputClass} mt-1 h-8 w-full`}
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="block text-ink-muted">
+              Password
+              <input
+                className={`${inputClass} mt-1 h-8 w-full`}
+                type="password"
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="text-loss">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`${primaryButtonClass} h-8 w-full`}
+            >
+              {submitting ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
+            </button>
+          </div>
+          <p className="border-t border-line px-4 py-2.5 text-ink-muted">
             {isRegister ? 'Already have an account? ' : 'No account yet? '}
-            <Link className="text-accent hover:underline" to={isRegister ? '/login' : '/register'}>
+            <Link className={linkClass} to={isRegister ? '/login' : '/register'}>
               {isRegister ? 'Sign in' : 'Create one'}
             </Link>
           </p>

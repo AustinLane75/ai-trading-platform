@@ -1,30 +1,32 @@
+import { LogOut, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { ApiStatus } from '../components/ApiStatus'
-import { Logo } from '../components/Logo'
+import { AccountStrip } from '../components/AccountStrip'
 import { PaperBadge } from '../components/PaperBadge'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { NAV_ITEMS } from '../routes/nav'
 
 export function AppLayout() {
   const { user, logout } = useAuth()
 
   return (
-    <div className="flex h-full">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-panel md:flex">
-        <div className="px-5 py-5">
-          <Logo />
+    <div className="flex h-full flex-col">
+      <header className="flex h-11 shrink-0 items-stretch border-b border-line bg-panel-2 px-4">
+        <div className="flex items-center gap-3 pr-6">
+          <span className="text-[14px] font-semibold tracking-tight">AI Trading</span>
+          <PaperBadge />
         </div>
-        <nav className="flex-1 space-y-0.5 px-3" aria-label="Main">
+        <nav className="flex items-stretch overflow-x-auto" aria-label="Main">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.path === '/'}
               className={({ isActive }) =>
-                `block rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
+                `flex items-center whitespace-nowrap border-b-2 px-3 ${
                   isActive
-                    ? 'bg-panel-raised font-medium text-ink'
-                    : 'text-ink-muted hover:bg-panel-raised/60 hover:text-ink'
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`
               }
             >
@@ -32,34 +34,26 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-line px-5 py-4">
-          <ApiStatus />
+        <div className="ml-auto flex items-center gap-4 whitespace-nowrap pl-4 text-[12px]">
+          <ThemeSwitch />
+          <span className="hidden items-center gap-1.5 text-ink-muted lg:inline-flex">
+            <UserRound size={14} strokeWidth={1.75} aria-hidden />
+            {user?.email}
+          </span>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
+          >
+            <LogOut size={14} strokeWidth={1.75} aria-hidden />
+            Sign out
+          </button>
         </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-line px-6">
-          <div className="flex items-center gap-3">
-            <div className="md:hidden">
-              <Logo />
-            </div>
-            <PaperBadge />
-          </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-ink-muted sm:inline">{user?.email}</span>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="rounded-md border border-line px-3 py-1.5 text-ink-muted transition-colors hover:border-ink-muted hover:text-ink"
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-6">
-          <Outlet />
-        </main>
-      </div>
+      </header>
+      <AccountStrip />
+      <main className="flex-1 overflow-y-auto p-4">
+        <Outlet />
+      </main>
     </div>
   )
 }

@@ -72,16 +72,15 @@ describe('DashboardPage', () => {
       'GET /portfolio/equity-history?period=1M': [200, history],
       'GET /portfolio/equity-history?period=1A': [200, history],
       'GET /portfolio/positions': [200, [position]],
-      'GET /orders?status=all&limit=5': [200, []],
+      'GET /orders?status=all&limit=8': [200, []],
       'GET /market/clock': [200, clock],
     })
     renderPage(<DashboardPage />)
     expect(await screen.findByText('$101,250.00')).toBeInTheDocument()
-    expect(screen.getByText('+$500.00')).toBeInTheDocument()
-    expect(await screen.findByText('+$1,250.00')).toBeInTheDocument()
+    expect(screen.getByText('+$500.00 (+0.50%)')).toBeInTheDocument()
+    expect(await screen.findByText('+$1,250.00 (+1.25%)')).toBeInTheDocument()
     expect(await screen.findByText('SPY')).toBeInTheDocument()
     expect(screen.getByText('No orders yet.')).toBeInTheDocument()
-    expect(await screen.findByText(/Market closed/)).toBeInTheDocument()
   })
 
   it('explains how to connect Alpaca when keys are missing', async () => {
@@ -128,8 +127,8 @@ describe('ScannerPage', () => {
     })
     renderPage(<ScannerPage />)
     const table = await screen.findByRole('table')
-    expect(within(table).getByText('▲ Above 200-day')).toBeInTheDocument()
-    expect(within(table).getByText('▼ Below 200-day')).toBeInTheDocument()
+    expect(within(table).getByText('Above 200-day')).toBeInTheDocument()
+    expect(within(table).getByText('Below 200-day')).toBeInTheDocument()
     expect(within(table).getByText('72.4')).toHaveClass('text-loss')
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sync prices' }))
