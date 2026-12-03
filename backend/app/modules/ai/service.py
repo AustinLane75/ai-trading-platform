@@ -69,10 +69,15 @@ The app has exactly one strategy template, "Trend pullback", for long-only swing
 trades in US stocks and ETFs on daily bars:
 - Buy when the close is above the slow moving average, the fast average is above
   the slow average, RSI is below rsi_entry_max, and (if required) the MACD
-  histogram is rising. Orders go in at the next day's open.
+  histogram is rising, and (if min_down_days > 0) the dip included that many
+  lower closes in a row. Orders go in at the next day's open.
 - Sell when RSI rises above rsi_exit, when enabled exit rules fire, or after
   max_holding_days. A stop-loss sits at entry minus stop_atr_multiple x ATR(14).
 - Shares are sized so hitting the stop loses about risk_per_trade_pct of equity.
+- The strategy scans the symbols on the user's watchlist. There is no sector or
+  industry filter in the settings: if the user names a sector, theme or specific
+  tickers (for example "tech stocks"), tell them in "reasoning" to put those
+  symbols on their watchlist, and do not list it as unsupported.
 
 Settings (stay inside every range):
 {_field_guide()}

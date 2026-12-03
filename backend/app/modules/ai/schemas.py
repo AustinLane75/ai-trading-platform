@@ -20,6 +20,7 @@ class AIStrategySettings(BaseModel):
     rsi_period: int
     rsi_entry_max: float
     require_macd_rising: bool
+    min_down_days: int
     rsi_exit: float
     exit_below_sma_fast: bool
     exit_below_sma_slow: bool
