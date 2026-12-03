@@ -54,6 +54,11 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Headlines for the selected symbol on the Market Scanner
 - News is for reading only. It never feeds the trading rules, because old headlines can't be replayed reliably in a backtest
 
+**Report card, "Is it still working?" and readiness**
+- Every backtest gets an A to F report card from five checks: beat buying and holding SPY, held up on the period it never saw, worst drop no deeper than the market's, smooth enough for its return, and enough trades to trust. Too few trades, or losing to SPY, caps the grade at C
+- "Is it still working?" compares each strategy's paper trades with its backtest (average trade, win rate, how often it trades) and flags Watch or Off track when results fall well outside what the backtest says is normal. The daily briefing mentions any strategy that needs attention
+- "Ready for real money?" is an optional checklist (grade C or better, 30 days and 20 trades on paper, results matching the backtest). It is a guide, never a gate
+
 **Interface**
 - Plain-English labels, a one-line description on each section, and an (i) next to every trading term (RSI, moving averages, momentum, ATR, P&L, buying power, drawdown, Sharpe...) that explains it on hover, keyboard focus or tap
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
@@ -65,7 +70,8 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 | ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
-| ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | |
+| ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | ![Backtest report card, dark theme](docs/screenshots/report-card-dark.png) |
+| ![Strategy track record, light theme](docs/screenshots/track-record-light.png) | |
 
 _Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._
 

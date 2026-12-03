@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.modules.scorecard.schemas import ReportCard
 from app.modules.strategies.schemas import StrategyConfig
 
 EARLIEST = date(2016, 1, 1)  # Alpaca's free plan has daily history from 2016
@@ -99,6 +100,7 @@ class BacktestSummary(BaseModel):
     end: date
     total_return: float | None
     benchmark_return: float | None
+    grade: str | None = None
     created_at: datetime
 
 
@@ -109,4 +111,5 @@ class BacktestOut(BaseModel):
     config: StrategyConfig
     params: dict
     results: BacktestResults
+    report_card: ReportCard | None = None
     created_at: datetime

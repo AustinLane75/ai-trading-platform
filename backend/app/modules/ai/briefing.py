@@ -24,6 +24,7 @@ from app.modules.news import service as news
 from app.modules.news.client import NewsClient
 from app.modules.news.schemas import NewsArticleOut
 from app.modules.risk.service import get_settings_row
+from app.modules.scorecard.service import scorecards
 from app.modules.watchlists.service import user_symbols
 
 log = logging.getLogger(__name__)
@@ -42,6 +43,7 @@ on, and recent headlines (with ids) for the user's symbols.
 - "account": up to three points on equity, the day's change and holdings.
 - "activity": up to four points on buy and sell decisions and their outcome,
   including any the risk engine rejected and why. If there were none, say so.
+  If any strategy_health status is "watch" or "off_track", mention it here.
 - "news": up to six symbols whose headlines matter most to this user, holdings
   first. Summarize what was reported, cite the article ids you used, and do
   not add facts from outside the headlines.
@@ -106,6 +108,11 @@ def _facts(
             "risk_engine": d.risk_reasons,
         }
         for d in decisions
+    ]
+    facts["strategy_health"] = [
+        {"strategy": c.strategy_name, "status": c.health.status, "summary": c.health.headline}
+        for c in scorecards(db, user_id)
+        if c.strategy_status in ("active", "paused")
     ]
     facts["held_symbols"] = held
     facts["headlines"] = [

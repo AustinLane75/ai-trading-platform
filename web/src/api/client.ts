@@ -297,7 +297,49 @@ export interface Backtest {
     benchmark_symbol: string
     notes: string[]
   }
+  report_card: ReportCard | null
   created_at: string
+}
+
+export type Grade = 'A' | 'B' | 'C' | 'D' | 'F'
+
+export interface ReportCard {
+  grade: Grade
+  score: number
+  summary: string
+  checks: {
+    key: string
+    label: string
+    mark: 'pass' | 'partial' | 'fail'
+    points: number
+    max_points: number
+    detail: string
+  }[]
+}
+
+export type HealthStatus =
+  'on_track' | 'watch' | 'off_track' | 'too_early' | 'no_baseline' | 'not_running'
+
+export interface Scorecard {
+  strategy_id: string
+  strategy_name: string
+  strategy_status: StrategyStatus
+  report_card: ReportCard | null
+  health: {
+    status: HealthStatus
+    headline: string
+    checks: { label: string; live: string; expected: string; status: 'ok' | 'watch' | 'off' }[]
+    live_trades: number
+    running_since: string | null
+    baseline_id: string | null
+    baseline_name: string | null
+    baseline_same_rules: boolean
+  }
+  readiness: {
+    done: number
+    total: number
+    items: { label: string; done: boolean; detail: string }[]
+  }
 }
 
 export interface BacktestSummary {
@@ -308,6 +350,7 @@ export interface BacktestSummary {
   end: string
   total_return: number | null
   benchmark_return: number | null
+  grade: Grade | null
   created_at: string
 }
 
@@ -526,6 +569,8 @@ export const api = {
       `/news?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ''}`,
     ),
   refreshNews: () => request<NewsSyncResult>('/news/refresh', { method: 'POST' }),
+  scorecards: () => request<Scorecard[]>('/scorecards'),
+  scorecard: (strategyId: string) => request<Scorecard>(`/scorecards/${strategyId}`),
   riskSettings: () => request<RiskSettings>('/risk/settings'),
   updateRiskSettings: (limits: RiskLimits) =>
     request<RiskSettings>('/risk/settings', { method: 'PUT', body: JSON.stringify(limits) }),

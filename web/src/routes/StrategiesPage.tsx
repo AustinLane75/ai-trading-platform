@@ -11,6 +11,7 @@ import type {
   StrategyPosition,
 } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { GradeBadge } from '../components/GradeBadge'
 import { InfoTip } from '../components/InfoTip'
 import { NumberInput } from '../components/NumberInput'
 import {
@@ -24,6 +25,8 @@ import {
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
 import { StatusText } from '../features/StatusText'
+import { TrackRecord } from '../features/TrackRecord'
+import { HEALTH } from '../features/health'
 import { FIELD_GROUPS, validate } from '../features/strategyFields'
 import { useApi } from '../hooks/useApi'
 import { dateTime, money, num, tradingDay } from '../lib/format'
@@ -46,6 +49,8 @@ export function StrategiesPage() {
     [id, refreshes],
   )
   const decisions = useApi(() => (id ? api.decisions(id) : Promise.resolve([])), [id, refreshes])
+  const scorecards = useApi(() => api.scorecards(), [refreshes])
+  const cards = new Map((scorecards.data ?? []).map((c) => [c.strategy_id, c]))
 
   const changed = (strategy: Strategy, text: string) => {
     setSelectedId(strategy.id)
@@ -69,7 +74,20 @@ export function StrategiesPage() {
   const columns: Column<Strategy>[] = [
     { header: 'Name', cell: (s) => <span className="font-semibold">{s.name}</span> },
     { header: 'Status', cell: (s) => <StatusText status={s.status} /> },
-    { header: 'Rules', cell: () => 'Trend pullback' },
+    {
+      header: 'Grade',
+      cell: (s) => {
+        const g = cards.get(s.id)?.report_card?.grade
+        return g ? <GradeBadge grade={g} size="sm" /> : <span className="text-ink-muted">—</span>
+      },
+    },
+    {
+      header: 'Health',
+      cell: (s) => {
+        const h = cards.get(s.id)?.health.status
+        return h ? <span className={HEALTH[h].tone}>{HEALTH[h].word}</span> : '—'
+      },
+    },
     { header: 'Version', cell: (s) => `v${s.version}`, align: 'right' },
     { header: 'Updated', cell: (s) => dateTime(s.updated_at), align: 'right' },
   ]
@@ -137,6 +155,7 @@ export function StrategiesPage() {
           </div>
           {selected && (
             <>
+              <TrackRecord strategyId={selected.id} version={selected.version + refreshes} />
               <Panel
                 title="Positions"
                 description="Stocks this strategy bought, each protected by its own stop-loss."
