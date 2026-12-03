@@ -39,6 +39,8 @@ from app.modules.broker.client import get_broker  # noqa: E402
 from app.modules.broker.fake import FakeBroker  # noqa: E402
 from app.modules.market_data.client import get_market_data  # noqa: E402
 from app.modules.market_data.fake import FakeMarketData  # noqa: E402
+from app.modules.news.client import get_news_client, get_optional_news_client  # noqa: E402
+from app.modules.news.fake import FakeNews  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -57,7 +59,10 @@ def clean_tables() -> Iterator[None]:
     yield
     with engine.begin() as conn:
         conn.execute(
-            text("TRUNCATE users, refresh_tokens, watchlists, watchlist_symbols, bars CASCADE")
+            text(
+                "TRUNCATE users, refresh_tokens, watchlists, watchlist_symbols, bars, "
+                "news_articles CASCADE"
+            )
         )
 
 
@@ -83,12 +88,21 @@ def market_data() -> FakeMarketData:
 
 
 @pytest.fixture
-def client(broker: FakeBroker, market_data: FakeMarketData, ai: FakeAI) -> Iterator[TestClient]:
+def news() -> FakeNews:
+    return FakeNews()
+
+
+@pytest.fixture
+def client(
+    broker: FakeBroker, market_data: FakeMarketData, ai: FakeAI, news: FakeNews
+) -> Iterator[TestClient]:
     app.dependency_overrides[get_broker] = lambda: broker
     app.dependency_overrides[get_optional_broker] = lambda: broker
     app.dependency_overrides[get_market_data] = lambda: market_data
     app.dependency_overrides[get_optional_market_data] = lambda: market_data
     app.dependency_overrides[get_ai_client] = lambda: ai
+    app.dependency_overrides[get_news_client] = lambda: news
+    app.dependency_overrides[get_optional_news_client] = lambda: news
     yield TestClient(app)
     app.dependency_overrides.clear()
 

@@ -11,6 +11,7 @@ from app.core.security import decode_access_token
 from app.modules.auth.models import User
 from app.modules.broker.client import BrokerClient, BrokerNotConfiguredError, get_broker
 from app.modules.market_data.client import MarketDataClient, get_market_data
+from app.modules.news.client import NewsClient, get_news_client, get_optional_news_client
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -64,3 +65,7 @@ def get_optional_market_data() -> MarketDataClient | None:
 
 
 OptionalMarketData = Annotated[MarketDataClient | None, Depends(get_optional_market_data)]
+
+
+NewsFeed = Annotated[NewsClient, Depends(get_news_client)]
+OptionalNews = Annotated[NewsClient | None, Depends(get_optional_news_client)]

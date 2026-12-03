@@ -45,6 +45,10 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 26 | The AI's answer schema has no limits; the real `TrendPullbackConfig` validates it, with one retry that feeds back the errors | The AI cannot produce a strategy the rest of the app wouldn't accept; the allowed ranges in the prompt are generated from that same schema |
 | 27 | AI drafts are returned, not saved; saving creates a draft strategy marked `source=ai` | A human reviews, backtests and activates every strategy |
 | 28 | Daily per-user AI request limit, every call logged with tokens, explanations cached on the decision | Spending stays bounded and visible, and the same question is never paid for twice |
+| 29 | News comes from Alpaca's news API (Benzinga) through our own `NewsClient`, cached in one shared `news_articles` table keyed by Alpaca's article id | Free with the existing Alpaca key; inserts are idempotent, so the worker can poll often |
+| 30 | News never feeds the trading rules | Historical headlines can't be replayed point-in-time reliably, so a news rule could not be backtested honestly |
+| 31 | The briefing model only sees facts we gather (account, holdings, decisions, kill switch, headlines with ids); every news note must cite article ids we gave it, or it is dropped | No invented news, and every claim links back to a real headline |
+| 32 | One briefing per user per New York day, written by the worker after the close, replaceable on demand; it counts toward the daily AI limit | Predictable cost (about 2 cents a day) and nothing generated twice by accident |
 
 ## Known limits (Phase 3)
 
@@ -66,6 +70,13 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 2. **Market data and portfolio** (done): Alpaca paper account sync, daily bars cache, indicators, live dashboard.
 3. **Strategy engine and risk** (done): built-in swing strategy, risk engine, execution, kill switch, decision log.
 4. **Backtesting** (done): costs, slippage, walk-forward splits, metrics vs SPY.
-5. **AI** (this phase): strategy builder with Structured Outputs, trade explanations, then news and briefing.
+5. **AI** (done): strategy builder with Structured Outputs, trade explanations.
+6. **News and briefing** (this phase): Alpaca news, daily AI briefing.
 
 Each phase ships as a pull request with tests and only starts after the previous phase's gate passes.
+
+## Known limits (Phase 6)
+
+- Alpaca's news API is free today but was launched as a beta; Alpaca says it will give notice before any pricing change.
+- Headlines and summaries only, no full articles. The briefing can only be as good as those summaries.
+- The briefing reads the one shared Alpaca account, like the rest of the app.

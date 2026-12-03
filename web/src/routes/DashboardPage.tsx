@@ -7,6 +7,8 @@ import { ErrorState, Loading } from '../components/ErrorState'
 import { KeyValues, PageHeader, Panel, linkClass } from '../components/Panel'
 import { Segmented } from '../components/Segmented'
 import { Table } from '../components/Table'
+import { BriefingPanel } from '../features/BriefingPanel'
+import { HeadlinesPanel } from '../features/HeadlinesPanel'
 import { orderColumns, positionColumns } from '../features/tables'
 import { useApi } from '../hooks/useApi'
 import { money, plTone, signedMoney, signedPct } from '../lib/format'
@@ -86,6 +88,11 @@ export function DashboardPage() {
         </Panel>
       </div>
 
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <BriefingPanel className="lg:col-span-2" />
+        <HeadlinesPanel />
+      </div>
+
       <Panel
         title={`Positions${positions.data ? ` (${positions.data.length})` : ''}`}
         action={
@@ -100,7 +107,7 @@ export function DashboardPage() {
             columns={positionColumns}
             rows={positions.data}
             rowKey={(p) => p.symbol}
-            empty="No open positions. Strategies start trading in Phase 3."
+            empty="No open positions."
           />
         ) : positions.error ? (
           <div className="p-3">

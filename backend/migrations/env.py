@@ -13,6 +13,7 @@ from app.modules.auth import models as _auth_models  # noqa: F401 - registers ta
 from app.modules.backtest import models as _backtest_models  # noqa: F401
 from app.modules.execution import models as _execution_models  # noqa: F401
 from app.modules.market_data import models as _market_models  # noqa: F401
+from app.modules.news import models as _news_models  # noqa: F401
 from app.modules.risk import models as _risk_models  # noqa: F401
 from app.modules.strategies import models as _strategy_models  # noqa: F401
 from app.modules.watchlists import models as _watchlist_models  # noqa: F401

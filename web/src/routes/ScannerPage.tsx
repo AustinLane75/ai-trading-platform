@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { api } from '../api/client'
 import type { SymbolSummary } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { HeadlinesPanel } from '../features/HeadlinesPanel'
 import { PageHeader, Panel, buttonClass, inputClass, primaryButtonClass } from '../components/Panel'
 import { PriceChart } from '../components/PriceChart'
 import { Table } from '../components/Table'
@@ -208,17 +209,20 @@ export function ScannerPage() {
               <Loading />
             )}
           </Panel>
-          <Panel className="xl:col-span-2" title={symbol ? `${symbol} · Daily` : 'Chart'}>
-            {!symbol ? (
-              <p className="py-16 text-center text-ink-muted">Sync prices, then pick a symbol.</p>
-            ) : bars.error ? (
-              <ErrorState error={bars.error} />
-            ) : bars.data && bars.data.length ? (
-              <PriceChart bars={bars.data} />
-            ) : (
-              <Loading />
-            )}
-          </Panel>
+          <div className="space-y-3 xl:col-span-2">
+            <Panel title={symbol ? `${symbol} · Daily` : 'Chart'}>
+              {!symbol ? (
+                <p className="py-16 text-center text-ink-muted">Sync prices, then pick a symbol.</p>
+              ) : bars.error ? (
+                <ErrorState error={bars.error} />
+              ) : bars.data && bars.data.length ? (
+                <PriceChart bars={bars.data} />
+              ) : (
+                <Loading />
+              )}
+            </Panel>
+            {symbol && <HeadlinesPanel symbol={symbol} limit={15} />}
+          </div>
         </div>
       )}
     </div>
