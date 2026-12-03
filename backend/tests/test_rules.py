@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from app.modules.engine import rules
@@ -112,3 +113,27 @@ def test_config_rejects_bad_combinations() -> None:
         TrendPullbackConfig(rsi_entry_max=60, rsi_exit=55)
     with pytest.raises(ValueError):
         TrendPullbackConfig(risk_per_trade_pct=5)
+
+
+def test_down_days_rule_counts_consecutive_lower_closes() -> None:
+    closes = pd.Series([10, 9, 8, 9, 8, 7, 6, 7, 7], dtype=float)
+    assert rules.down_run(closes).to_list() == [0, 1, 2, 2, 2, 2, 3, 3, 3]
+
+
+def test_entry_requires_enough_down_days_when_set() -> None:
+    # The fixture dips for six days in a row, then bounces for two.
+    frame = bars_frame(pullback_closes())
+    six = rules.evaluate_entry(TrendPullbackConfig(min_down_days=6), "SPY", frame)
+    assert six is not None
+    assert "6 lower closes in a row" in six.reasons[-1]
+    assert rules.evaluate_entry(TrendPullbackConfig(min_down_days=7), "SPY", frame) is None
+
+
+def test_down_days_rule_matches_between_live_and_backtest() -> None:
+    config = TrendPullbackConfig(min_down_days=4)
+    frame = bars_frame(pullback_closes() + [214, 213, 212, 211, 213, 214])
+    ind = rules.indicator_frame(config, frame)
+    mask = rules.entry_mask(config, ind)
+    assert any(mask)
+    for i in range(len(frame)):
+        assert mask[i] == (rules.entry_at(config, "SPY", ind, i) is not None)

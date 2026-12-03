@@ -11,6 +11,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+# How far back the "lower closes in a row" rule looks for its run of down days. The
+# run can end a few days before the signal, so it combines with "MACD turning up".
+DOWN_RUN_WINDOW = 10
+
 
 class TrendPullbackConfig(BaseModel):
     """Buy short dips inside long-term uptrends; exit on strength, trend break or time."""
@@ -26,6 +30,15 @@ class TrendPullbackConfig(BaseModel):
     rsi_period: int = Field(14, ge=2, le=50)
     rsi_entry_max: float = Field(40, ge=5, le=60, description="Buy only when RSI is below this")
     require_macd_rising: bool = Field(True, description="MACD histogram must be rising")
+    min_down_days: int = Field(
+        0,
+        ge=0,
+        le=10,
+        description=(
+            "Require a run of at least this many lower closes in a row within the last "
+            f"{DOWN_RUN_WINDOW} trading days (0 = off)"
+        ),
+    )
     # Exits
     rsi_exit: float = Field(70, ge=50, le=95, description="Sell when RSI rises above this")
     # Off by default: a pullback buy usually closes below the fast average, so this

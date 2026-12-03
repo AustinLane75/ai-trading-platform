@@ -12,7 +12,7 @@ from datetime import datetime
 import pandas as pd
 
 from app.modules.market_data.indicators import atr, macd, rsi, sma
-from app.modules.strategies.schemas import StrategyConfig
+from app.modules.strategies.schemas import DOWN_RUN_WINDOW, StrategyConfig
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,16 @@ def indicator_frame(config: StrategyConfig, bars: pd.DataFrame) -> pd.DataFrame:
     out["rsi"] = rsi(close, config.rsi_period)
     out["macd_hist"] = macd(close)["macd_hist"]
     out["atr"] = atr(bars["high"], bars["low"], close, 14)
+    out["down_run"] = down_run(close)
     return out
+
+
+def down_run(close: pd.Series) -> pd.Series:
+    """Longest run of lower closes in a row within the last DOWN_RUN_WINDOW bars,
+    as of each bar. Only looks backward."""
+    down = close < close.shift(1)
+    streak = down.groupby((~down).cumsum()).cumsum()
+    return streak.rolling(DOWN_RUN_WINDOW, min_periods=1).max().astype(float)
 
 
 def _snapshot(row: pd.Series) -> dict[str, float]:
@@ -57,6 +66,8 @@ def entry_mask(config: StrategyConfig, ind: pd.DataFrame) -> list[bool]:
     )
     if config.require_macd_rising:
         ok &= ind["macd_hist"] > prev_hist
+    if config.min_down_days:
+        ok &= ind["down_run"] >= config.min_down_days
     mask = ok.to_list()
     for i in range(min(config.sma_slow, len(mask))):
         mask[i] = False
@@ -96,6 +107,14 @@ def entry_at(config: StrategyConfig, symbol: str, ind: pd.DataFrame, i: int) -> 
     if config.require_macd_rising:
         checks.append(
             (now.macd_hist > prev.macd_hist, "MACD histogram is rising (momentum turning up)")
+        )
+    if config.min_down_days:
+        checks.append(
+            (
+                now.down_run >= config.min_down_days,
+                f"{int(now.down_run)} lower closes in a row within the last "
+                f"{DOWN_RUN_WINDOW} days (needs {config.min_down_days})",
+            )
         )
     if not all(passed for passed, _ in checks):
         return None

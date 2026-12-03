@@ -147,6 +147,7 @@ export interface StrategyConfig {
   rsi_period: number
   rsi_entry_max: number
   require_macd_rising: boolean
+  min_down_days: number
   rsi_exit: number
   exit_below_sma_fast: boolean
   exit_below_sma_slow: boolean

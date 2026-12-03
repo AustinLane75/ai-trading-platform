@@ -172,3 +172,10 @@ def test_cannot_explain_someone_elses_decision(
     )
     assert response.status_code == 404
     assert ai.prompts == []
+
+
+def test_builder_instructions_cover_new_settings_and_watchlist() -> None:
+    from app.modules.ai.service import BUILDER_INSTRUCTIONS
+
+    assert "min_down_days" in BUILDER_INSTRUCTIONS
+    assert "watchlist" in BUILDER_INSTRUCTIONS

@@ -71,6 +71,16 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
         hint: 'Require the MACD histogram to rise on the signal day',
         kind: 'toggle',
       },
+      {
+        key: 'min_down_days',
+        label: 'Down days in a row',
+        hint: 'Require a run of this many lower closes in a row within the last 10 days. 0 turns it off.',
+        min: 0,
+        max: 10,
+        step: 1,
+        suffix: 'days',
+        kind: 'number',
+      },
     ],
   },
   {

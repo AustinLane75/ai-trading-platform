@@ -14,6 +14,7 @@ const config = {
   rsi_period: 14,
   rsi_entry_max: 40,
   require_macd_rising: true,
+  min_down_days: 0,
   rsi_exit: 70,
   exit_below_sma_fast: false,
   exit_below_sma_slow: true,
