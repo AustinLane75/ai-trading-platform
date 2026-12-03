@@ -6,10 +6,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import CurrentUser, DbSession
-from app.modules.ai import service
+from app.api.deps import CurrentUser, DbSession, OptionalBroker, OptionalNews
+from app.modules.ai import briefing, service
 from app.modules.ai.client import AIClient, get_ai_client
-from app.modules.ai.schemas import AIStatus, DraftRequest, Explanation, StrategyDraft
+from app.modules.ai.schemas import (
+    AIStatus,
+    BriefingOut,
+    DraftRequest,
+    Explanation,
+    StrategyDraft,
+)
 
 router = APIRouter(tags=["ai"])
 
@@ -44,5 +50,22 @@ def explain_decision(
         return service.explain_decision(db, ai, user.id, decision_id)
     except service.NotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Decision not found") from None
+    except service.DailyLimitError:
+        raise LIMIT from None
+
+
+@router.get("/ai/briefings/latest", response_model=BriefingOut | None)
+def latest_briefing(user: CurrentUser, db: DbSession) -> BriefingOut | None:
+    """The most recent briefing, or null if none has been written yet. Free."""
+    return briefing.latest(db, user.id)
+
+
+@router.post("/ai/briefings", response_model=BriefingOut)
+def write_briefing(
+    user: CurrentUser, db: DbSession, ai: AI, broker: OptionalBroker, news: OptionalNews
+) -> BriefingOut:
+    """Write today's briefing now (one AI request), replacing any earlier one today."""
+    try:
+        return briefing.generate(db, ai, broker, news, user.id)
     except service.DailyLimitError:
         raise LIMIT from None

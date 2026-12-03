@@ -48,6 +48,12 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Cost guards: a daily request limit per user (50 by default), every request logged with its token counts, and `OPENAI_API_KEY` optional (the rest of the app works without it)
 - Model is one setting: `OPENAI_MODEL` (default `gpt-6.2-sol`)
 
+**Phase 6: News and daily briefing (news is free with Alpaca)**
+- Headlines for your watchlist and holdings from Alpaca's news API (Benzinga), included with the free market data plan. Fetched every 30 minutes on weekdays from 7 AM to 6 PM ET, and on demand
+- Daily AI briefing on the Dashboard, written at 4:30 PM ET after the close: the account, the strategies' decisions (including anything the risk engine blocked) and the news that matters for your symbols, each news note linked to its source headlines. "Rewrite" makes a fresh one (one AI request, about 2 cents)
+- Headlines for the selected symbol on the Market Scanner
+- News is for reading only. It never feeds the trading rules, because old headlines can't be replayed reliably in a backtest
+
 **Interface**
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
 - Follows your computer's light or dark setting, with a switch in the top bar to force either one
@@ -58,6 +64,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 | ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
+| ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | |
 
 _Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._
 

@@ -5,23 +5,32 @@ the risk engine approves them. Times are New York time, weekdays only.
 
   4:30 PM  after_close: download today's final daily bars, then run every
            strategy on them and store pending decisions. No orders.
+           Then fetch news and write each user's daily AI briefing.
   every 5 min, 9:30 AM - 4:00 PM  trade: if Alpaca says the market is open,
            reconcile order status, send pending decisions through the risk
            engine to Alpaca, then reconcile again.
+  every 30 min, 7 AM - 6 PM  news: fetch headlines for watchlist symbols.
 """
 
 import logging
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
+from app.modules.ai import briefing
+from app.modules.ai.client import AIError, get_ai_client
+from app.modules.ai.service import DailyLimitError
+from app.modules.auth.models import User
 from app.modules.broker.client import BrokerError, get_broker
 from app.modules.execution import service as execution
 from app.modules.market_data.client import get_market_data
 from app.modules.market_data.service import sync_daily_bars
+from app.modules.news.client import get_optional_news_client
+from app.modules.news.service import sync_news
 from app.modules.watchlists.service import all_symbols
 
 log = logging.getLogger("worker")
@@ -56,9 +65,50 @@ def evaluate_strategies() -> None:
     log.info("Evaluated strategies: %d new decisions", result.created)
 
 
+def sync_watchlist_news() -> None:
+    """Fetch recent headlines for every watchlist symbol. Free with Alpaca."""
+    client = get_optional_news_client()
+    if client is None:
+        log.warning("Skipping news sync: Alpaca keys are not set")
+        return
+    with SessionLocal() as db:
+        symbols = all_symbols(db)
+        if not symbols:
+            return
+        try:
+            result = sync_news(db, client, symbols)
+        except BrokerError as exc:
+            log.error("News sync failed: %s", exc)
+            return
+    log.info("News sync done: %s", result.model_dump())
+
+
+def write_briefings() -> None:
+    """One AI briefing per user per weekday. Skipped without an OpenAI key."""
+    if not get_settings().openai_configured:
+        log.info("Skipping briefings: OPENAI_API_KEY is not set")
+        return
+    ai = get_ai_client()
+    try:
+        broker = get_broker()
+    except Exception:  # BrokerNotConfiguredError
+        broker = None
+    with SessionLocal() as db:
+        for user_id in db.scalars(select(User.id)).all():
+            try:
+                # News was synced just before, so don't fetch again per user.
+                briefing.generate(db, ai, broker, None, user_id)
+            except (AIError, DailyLimitError) as exc:
+                db.rollback()
+                log.error("Briefing for user %s skipped: %r", user_id, exc)
+    log.info("Briefings written")
+
+
 def after_close() -> None:
     sync_watchlist_bars()
     evaluate_strategies()
+    sync_watchlist_news()
+    write_briefings()
 
 
 def trade() -> None:
@@ -96,6 +146,13 @@ def build_scheduler() -> BlockingScheduler:
         trade,
         CronTrigger(day_of_week="mon-fri", hour="9-15", minute="*/5", timezone=MARKET_TZ),
         id="trade",
+        coalesce=True,
+        max_instances=1,
+    )
+    scheduler.add_job(
+        sync_watchlist_news,
+        CronTrigger(day_of_week="mon-fri", hour="7-17", minute="*/30", timezone=MARKET_TZ),
+        id="news",
         coalesce=True,
         max_instances=1,
     )

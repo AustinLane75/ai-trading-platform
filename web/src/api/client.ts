@@ -333,6 +333,36 @@ export interface Explanation {
   model: string
 }
 
+export interface NewsArticle {
+  id: number
+  headline: string
+  summary: string
+  source: string
+  url: string
+  symbols: string[]
+  published_at: string
+}
+
+export interface NewsSyncResult {
+  symbols: number
+  fetched: number
+  new: number
+}
+
+export interface Briefing {
+  day: string
+  headline: string
+  account: string[]
+  activity: string[]
+  news: {
+    symbol: string
+    note: string
+    articles: { id: number; headline: string; source: string; url: string }[]
+  }[]
+  model: string
+  created_at: string
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string
@@ -489,6 +519,13 @@ export const api = {
     }),
   explainDecision: (id: string) =>
     request<Explanation>(`/ai/explain/decisions/${id}`, { method: 'POST' }),
+  latestBriefing: () => request<Briefing | null>('/ai/briefings/latest'),
+  writeBriefing: () => request<Briefing>('/ai/briefings', { method: 'POST' }),
+  news: (symbol?: string, limit = 40) =>
+    request<NewsArticle[]>(
+      `/news?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ''}`,
+    ),
+  refreshNews: () => request<NewsSyncResult>('/news/refresh', { method: 'POST' }),
   riskSettings: () => request<RiskSettings>('/risk/settings'),
   updateRiskSettings: (limits: RiskLimits) =>
     request<RiskSettings>('/risk/settings', { method: 'PUT', body: JSON.stringify(limits) }),

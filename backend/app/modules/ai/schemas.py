@@ -6,6 +6,7 @@ so the AI can never produce settings the rest of the app would reject.
 """
 
 import uuid
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -81,3 +82,43 @@ class AIStatus(BaseModel):
 
 class DecisionRef(BaseModel):
     decision_id: uuid.UUID
+
+
+class AINewsNote(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    symbol: str
+    note: str = Field(description="One or two sentences on what the headlines say")
+    article_ids: list[int] = Field(description="ids of the articles this note is based on")
+
+
+class AIBriefing(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    headline: str = Field(description="One sentence summing up the day for this account")
+    account: list[str] = Field(description="Up to three points on the account and holdings")
+    activity: list[str] = Field(description="Up to four points on the strategies' decisions")
+    news: list[AINewsNote] = Field(description="Up to six symbols with notable news")
+
+
+class BriefingArticle(BaseModel):
+    id: int
+    headline: str
+    source: str
+    url: str
+
+
+class BriefingNews(BaseModel):
+    symbol: str
+    note: str
+    articles: list[BriefingArticle]
+
+
+class BriefingOut(BaseModel):
+    day: date
+    headline: str
+    account: list[str]
+    activity: list[str]
+    news: list[BriefingNews]
+    model: str
+    created_at: datetime
