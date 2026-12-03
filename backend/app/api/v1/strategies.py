@@ -43,7 +43,7 @@ def list_strategies(user: CurrentUser, db: DbSession) -> list[StrategyOut]:
 
 @router.post("/strategies", response_model=StrategyOut, status_code=status.HTTP_201_CREATED)
 def create_strategy(body: StrategyCreate, user: CurrentUser, db: DbSession) -> StrategyOut:
-    return service.to_out(service.create(db, user.id, body.name, body.config))
+    return service.to_out(service.create(db, user.id, body.name, body.config, body.source))
 
 
 @router.get("/strategies/{strategy_id}", response_model=StrategyOut)

@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     # "iex" is the free feed. "sip" (all exchanges) needs the paid Algo Trader Plus plan.
     alpaca_data_feed: Literal["iex", "sip"] = "iex"
 
+    # OpenAI (paid per request). Leave empty to run without AI features.
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-6.2-sol"
+    ai_daily_request_limit: int = Field(50, ge=0, le=1000)
+
     # Comma-separated list of browser origins allowed to call the API.
     cors_origins: str = "http://localhost:5173"
 
@@ -56,6 +61,10 @@ class Settings(BaseSettings):
             and self.alpaca_secret_key
             and self.alpaca_secret_key.get_secret_value()
         )
+
+    @property
+    def openai_configured(self) -> bool:
+        return bool(self.openai_api_key and self.openai_api_key.get_secret_value())
 
     @property
     def cors_origin_list(self) -> list[str]:

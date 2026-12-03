@@ -17,6 +17,7 @@ dependencies = [
     "alpaca-py>=0.40",
     "pandas>=2.2",
     "apscheduler>=3.10,<4",
+    "openai>=2.0",
 ]
 
 [project.optional-dependencies]

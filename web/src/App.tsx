@@ -11,6 +11,7 @@ import { RequireAuth } from './routes/RequireAuth'
 import { ScannerPage } from './routes/ScannerPage'
 import { SettingsPage } from './routes/SettingsPage'
 import { StrategiesPage } from './routes/StrategiesPage'
+import { StrategyBuilderPage } from './routes/StrategyBuilderPage'
 import { TradeHistoryPage } from './routes/TradeHistoryPage'
 
 // Pages that are built so far; the rest show a placeholder until their phase.
@@ -22,6 +23,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   '/strategies': StrategiesPage,
   '/settings': SettingsPage,
   '/backtesting': BacktestingPage,
+  '/strategy-builder': StrategyBuilderPage,
 }
 
 export function AppRoutes() {

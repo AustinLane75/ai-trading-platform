@@ -20,6 +20,22 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
       </div>
     )
   }
+  if (error instanceof ApiError && error.code === 'ai_not_configured') {
+    return (
+      <div className="border border-line border-l-2 border-l-paper bg-panel p-3">
+        <p className="font-medium text-ink">Connect OpenAI to use AI features</p>
+        <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-ink-muted">
+          <li>At platform.openai.com, add prepaid credit and set a monthly spend limit.</li>
+          <li>Create an API key.</li>
+          <li>
+            Add it to <code className="num text-ink">.env</code> as{' '}
+            <code className="num text-ink">OPENAI_API_KEY</code>, then run{' '}
+            <code className="num text-ink">make up</code>.
+          </li>
+        </ol>
+      </div>
+    )
+  }
   return (
     <div
       role="alert"
