@@ -5,11 +5,13 @@ import { api } from '../api/client'
 import type { Backtest, BacktestSegment, BacktestSummary, BacktestTrade } from '../api/client'
 import { BacktestChart } from '../components/BacktestChart'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { GradeBadge } from '../components/GradeBadge'
 import { Term } from '../components/InfoTip'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, inputClass, primaryButtonClass } from '../components/Panel'
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
+import { ReportCardPanel } from '../features/ReportCardPanel'
 import { useApi } from '../hooks/useApi'
 import { money, num, plTone, signedMoney, signedPct, tradingDay } from '../lib/format'
 
@@ -70,6 +72,10 @@ export function BacktestingPage() {
   }
 
   const runColumns: Column<BacktestSummary>[] = [
+    {
+      header: 'Grade',
+      cell: (r) => (r.grade ? <GradeBadge grade={r.grade} size="sm" /> : '—'),
+    },
     { header: 'Strategy', cell: (r) => <span className="font-semibold">{r.name}</span> },
     { header: 'Period', cell: (r) => `${r.start.slice(0, 4)}–${r.end.slice(0, 4)}` },
     {
@@ -267,6 +273,9 @@ function Results({ backtest }: { backtest: Backtest }) {
         <Panel className="xl:col-span-2" title="Account value">
           <BacktestChart backtest={backtest} />
         </Panel>
+        {backtest.report_card && <ReportCardPanel card={backtest.report_card} />}
+      </div>
+      <div className="grid grid-cols-1 gap-3">
         <Panel title="How to read this">
           <ul className="list-disc space-y-1 pl-4 text-ink-muted">
             {results.notes.map((note) => (

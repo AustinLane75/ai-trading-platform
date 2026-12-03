@@ -9,6 +9,7 @@ from app.api.v1 import (
     news,
     portfolio,
     risk,
+    scorecards,
     strategies,
     watchlists,
 )
@@ -24,3 +25,4 @@ api_router.include_router(risk.router)
 api_router.include_router(backtests.router)
 api_router.include_router(ai.router)
 api_router.include_router(news.router)
+api_router.include_router(scorecards.router)

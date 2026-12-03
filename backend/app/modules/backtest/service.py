@@ -28,6 +28,7 @@ from app.modules.market_data.client import MarketDataClient
 from app.modules.market_data.models import Bar
 from app.modules.market_data.service import DAILY, load_bars, sync_daily_bars
 from app.modules.risk import service as risk_service
+from app.modules.scorecard.grade import grade
 from app.modules.strategies import service as strategies
 from app.modules.strategies.schemas import StrategyConfig
 from app.modules.watchlists.service import user_symbols
@@ -213,13 +214,15 @@ def run(
 
 
 def to_out(row: BacktestRun) -> BacktestOut:
+    results = BacktestResults.model_validate(row.results)
     return BacktestOut(
         id=row.id,
         name=row.name,
         strategy_id=row.strategy_id,
         config=StrategyConfig.model_validate(row.config),
         params=row.params,
-        results=BacktestResults.model_validate(row.results),
+        results=results,
+        report_card=grade(results),
         created_at=row.created_at,
     )
 
@@ -234,6 +237,9 @@ def to_summary(row: BacktestRun) -> BacktestSummary:
         end=date.fromisoformat(row.params["end"]),
         total_return=full["strategy"]["total_return"],
         benchmark_return=full["benchmark"]["total_return"],
+        grade=(
+            card.grade if (card := grade(BacktestResults.model_validate(row.results))) else None
+        ),
         created_at=row.created_at,
     )
 

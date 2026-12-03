@@ -49,6 +49,10 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 30 | News never feeds the trading rules | Historical headlines can't be replayed point-in-time reliably, so a news rule could not be backtested honestly |
 | 31 | The briefing model only sees facts we gather (account, holdings, decisions, kill switch, headlines with ids); every news note must cite article ids we gave it, or it is dropped | No invented news, and every claim links back to a real headline |
 | 32 | One briefing per user per New York day, written by the worker after the close, replaceable on demand; it counts toward the daily AI limit | Predictable cost (about 2 cents a day) and nothing generated twice by accident |
+| 33 | Report cards are computed from saved backtest results on read, never stored | Every past run gets a grade, and changing the grading rules regrades everything consistently |
+| 34 | Grades cap at C with fewer than 10 trades or when SPY buy-and-hold did better | A grade should never flatter a result that could be luck or that simply holding the market beat |
+| 35 | "Is it still working?" compares live paper trades with the newest backtest of the same rules using z-scores (more than 1 below normal = Watch, more than 2 = Off track) and needs at least 5 completed trades | Catches a broken strategy early without crying wolf after two bad trades |
+| 36 | Readiness for real money is a checklist, not a gate | Austin's call: users may move to real money whenever they choose; the checklist is guidance |
 
 ## Known limits (Phase 3)
 
