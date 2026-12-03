@@ -11,6 +11,7 @@ import type {
   StrategyPosition,
 } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { InfoTip } from '../components/InfoTip'
 import { NumberInput } from '../components/NumberInput'
 import {
   PageHeader,
@@ -77,7 +78,7 @@ export function StrategiesPage() {
     <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Strategies"
-        subtitle="Signals are checked after each close. Approved orders go out after the next open."
+        subtitle="Rules that buy and sell for you. Checked after each close; orders go out after the next open."
         action={
           <form onSubmit={create} className="flex items-center gap-1">
             <input
@@ -110,7 +111,12 @@ export function StrategiesPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
-            <Panel className="xl:col-span-2" title={`Strategies (${list.length})`} flush>
+            <Panel
+              className="xl:col-span-2"
+              title={`Strategies (${list.length})`}
+              description="Click one to see and edit its rules. Drafts never trade until you activate them."
+              flush
+            >
               <Table
                 columns={columns}
                 rows={list}
@@ -131,7 +137,11 @@ export function StrategiesPage() {
           </div>
           {selected && (
             <>
-              <Panel title="Positions" flush>
+              <Panel
+                title="Positions"
+                description="Stocks this strategy bought, each protected by its own stop-loss."
+                flush
+              >
                 {positions.error ? (
                   <ErrorState error={positions.error} />
                 ) : positions.data ? (
@@ -145,7 +155,11 @@ export function StrategiesPage() {
                   <Loading />
                 )}
               </Panel>
-              <Panel title="Decision log" flush>
+              <Panel
+                title="Decision log"
+                description="Every buy or sell signal and what happened to it. Click Explain for a plain-English reason."
+                flush
+              >
                 {decisions.error ? (
                   <ErrorState error={decisions.error} />
                 ) : decisions.data ? (
@@ -283,22 +297,25 @@ function StrategyEditor({
             </legend>
             <div className="divide-y divide-line border border-line">
               {group.fields.map((f) => (
-                <label
-                  key={f.key}
-                  title={f.hint}
-                  className="flex items-center justify-between gap-2 px-2 py-1"
-                >
-                  <span>{f.label}</span>
+                <div key={f.key} className="flex items-center justify-between gap-2 px-2 py-1">
+                  <span className="flex min-w-0 flex-1 items-center gap-1">
+                    <label htmlFor={`field-${f.key}`} className="leading-tight">
+                      {f.label}
+                    </label>
+                    <InfoTip text={f.hint} label={`About ${f.label}`} />
+                  </span>
                   {f.kind === 'toggle' ? (
                     <input
+                      id={`field-${f.key}`}
                       type="checkbox"
                       checked={config[f.key] as boolean}
                       onChange={(e) => setConfig({ ...config, [f.key]: e.target.checked })}
                       className="accent-[var(--accent)]"
                     />
                   ) : (
-                    <span className="flex items-center gap-1">
+                    <span className="flex shrink-0 items-center gap-1">
                       <NumberInput
+                        id={`field-${f.key}`}
                         label={f.label}
                         min={f.min}
                         max={f.max}
@@ -307,12 +324,12 @@ function StrategyEditor({
                         onChange={(v) => setConfig({ ...config, [f.key]: v })}
                       />
                       {/* Always present, so every box lines up in one column. */}
-                      <span className="w-[4.5rem] text-[11px] text-ink-muted">
+                      <span className="w-[3.75rem] text-[11px] leading-tight text-ink-muted">
                         {f.suffix ?? ''}
                       </span>
                     </span>
                   )}
-                </label>
+                </div>
               ))}
             </div>
           </fieldset>
@@ -382,13 +399,13 @@ function PreviewBox({ preview }: { preview: PreviewResult }) {
 const positionColumns: Column<StrategyPosition>[] = [
   { header: 'Symbol', cell: (p) => <span className="font-semibold">{p.symbol}</span> },
   { header: 'Status', cell: (p) => <StatusText status={p.status} /> },
-  { header: 'Qty', cell: (p) => num(p.qty, 0), align: 'right' },
-  { header: 'Entry', cell: (p) => money(p.entry_price), align: 'right' },
-  { header: 'Entered', cell: (p) => tradingDay(p.entry_date), align: 'right' },
-  { header: 'Stop', cell: (p) => money(p.stop_price), align: 'right' },
-  { header: 'Exit', cell: (p) => money(p.exit_price), align: 'right' },
+  { header: 'Shares', cell: (p) => num(p.qty, 0), align: 'right' },
+  { header: 'Bought at', cell: (p) => money(p.entry_price), align: 'right' },
+  { header: 'Bought on', cell: (p) => tradingDay(p.entry_date), align: 'right' },
+  { header: 'Stop-loss', info: 'stopLoss', cell: (p) => money(p.stop_price), align: 'right' },
+  { header: 'Sold at', cell: (p) => money(p.exit_price), align: 'right' },
   {
-    header: 'Exit reason',
+    header: 'Why it sold',
     cell: (p) => <span className="text-ink-muted">{p.exit_reason ?? '—'}</span>,
   },
 ]
@@ -468,7 +485,7 @@ function DecisionLog({ decisions }: { decisions: Decision[] }) {
 }
 
 const decisionColumns: Column<Decision>[] = [
-  { header: 'Bar date', cell: (d) => tradingDay(d.as_of) },
+  { header: 'Signal date', info: 'signalDate', cell: (d) => tradingDay(d.as_of) },
   { header: 'Symbol', cell: (d) => <span className="font-semibold">{d.symbol}</span> },
   {
     header: 'Action',
@@ -478,9 +495,9 @@ const decisionColumns: Column<Decision>[] = [
       </span>
     ),
   },
-  { header: 'Qty', cell: (d) => num(d.qty, 0), align: 'right' },
-  { header: 'Close', cell: (d) => money(d.price), align: 'right' },
-  { header: 'Status', cell: (d) => <StatusText status={d.status} /> },
+  { header: 'Shares', cell: (d) => num(d.qty, 0), align: 'right' },
+  { header: 'Price', cell: (d) => money(d.price), align: 'right' },
+  { header: 'Status', info: 'decisionStatus', cell: (d) => <StatusText status={d.status} /> },
   {
     header: 'Why',
     cell: (d) => (

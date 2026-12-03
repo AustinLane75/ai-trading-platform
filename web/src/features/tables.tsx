@@ -4,12 +4,13 @@ import { dateTime, money, num, plTone, signedMoney, signedPct } from '../lib/for
 
 export const positionColumns: Column<Position>[] = [
   { header: 'Symbol', cell: (p) => <span className="font-semibold">{p.symbol}</span> },
-  { header: 'Qty', cell: (p) => num(p.qty, 4), align: 'right' },
-  { header: 'Avg cost', cell: (p) => money(p.avg_entry_price), align: 'right' },
-  { header: 'Last', cell: (p) => money(p.current_price), align: 'right' },
-  { header: 'Mkt value', cell: (p) => money(p.market_value), align: 'right' },
+  { header: 'Shares', cell: (p) => num(p.qty, 4), align: 'right' },
+  { header: 'Avg cost', info: 'avgCost', cell: (p) => money(p.avg_entry_price), align: 'right' },
+  { header: 'Price', info: 'price', cell: (p) => money(p.current_price), align: 'right' },
+  { header: 'Value', info: 'marketValue', cell: (p) => money(p.market_value), align: 'right' },
   {
-    header: 'Day gain',
+    header: 'Today',
+    info: 'dayGain',
     cell: (p) => (
       <span className={plTone(p.unrealized_intraday_pl)}>
         {signedMoney(p.unrealized_intraday_pl)}
@@ -19,6 +20,7 @@ export const positionColumns: Column<Position>[] = [
   },
   {
     header: 'Total gain',
+    info: 'totalGain',
     cell: (p) => <span className={plTone(p.unrealized_pl)}>{signedMoney(p.unrealized_pl)}</span>,
     align: 'right',
   },
@@ -52,15 +54,21 @@ export const orderColumns: Column<Order>[] = [
   },
   {
     header: 'Type',
+    info: 'orderType',
     cell: (o) => <span className="capitalize">{o.type.replaceAll('_', ' ')}</span>,
   },
   {
-    header: 'Qty',
+    header: 'Shares',
     cell: (o) => (o.qty != null ? num(o.qty, 4) : money(o.notional)),
     align: 'right',
   },
-  { header: 'Filled', cell: (o) => num(o.filled_qty, 4), align: 'right' },
-  { header: 'Avg price', cell: (o) => money(o.filled_avg_price), align: 'right' },
+  { header: 'Filled', info: 'filled', cell: (o) => num(o.filled_qty, 4), align: 'right' },
+  {
+    header: 'Fill price',
+    info: 'fillPrice',
+    cell: (o) => money(o.filled_avg_price),
+    align: 'right',
+  },
   {
     header: 'Status',
     cell: (o) => (

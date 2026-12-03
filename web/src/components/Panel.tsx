@@ -1,14 +1,22 @@
 import type { ReactNode } from 'react'
+import type { GlossaryKey } from '../lib/glossary'
+import { Term } from './InfoTip'
 
 /** A flat, bordered box with a small header bar. The basic building block of every page. */
 export function Panel({
   title,
+  info,
+  description,
   action,
   children,
   className = '',
   flush = false,
 }: {
   title?: string
+  /** Glossary entry explaining the panel's subject. */
+  info?: GlossaryKey
+  /** One short sentence under the header saying what this box is for. */
+  description?: ReactNode
   action?: ReactNode
   children: ReactNode
   className?: string
@@ -21,11 +29,14 @@ export function Panel({
         <header className="flex h-8 items-center justify-between gap-4 border-b border-line bg-panel-2 px-3">
           {title && (
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              {title}
+              {info ? <Term k={info}>{title}</Term> : title}
             </h2>
           )}
           {action}
         </header>
+      )}
+      {description && (
+        <p className="border-b border-line px-3 py-1.5 text-[12px] text-ink-muted">{description}</p>
       )}
       <div className={flush ? '' : 'p-3'}>{children}</div>
     </section>
@@ -56,14 +67,15 @@ export function PageHeader({
 export function KeyValues({
   rows,
 }: {
-  rows: { label: string; value: ReactNode; tone?: string; hint?: string }[]
+  rows: { label: string; value: ReactNode; tone?: string; hint?: string; info?: GlossaryKey }[]
 }) {
   return (
     <dl className="divide-y divide-line">
       {rows.map((row) => (
         <div key={row.label} className="flex items-baseline justify-between gap-4 px-3 py-1.5">
-          <dt className="text-ink-muted" title={row.hint}>
-            {row.label}
+          <dt className="text-ink-muted">
+            {row.info ? <Term k={row.info}>{row.label}</Term> : row.label}
+            {row.hint && <span className="block text-[11px]">{row.hint}</span>}
           </dt>
           <dd className={`num ${row.tone ?? 'text-ink'}`}>{row.value}</dd>
         </div>

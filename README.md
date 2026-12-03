@@ -55,6 +55,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - News is for reading only. It never feeds the trading rules, because old headlines can't be replayed reliably in a backtest
 
 **Interface**
+- Plain-English labels, a one-line description on each section, and an (i) next to every trading term (RSI, moving averages, momentum, ATR, P&L, buying power, drawdown, Sharpe...) that explains it on hover, keyboard focus or tap
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
 - Follows your computer's light or dark setting, with a switch in the top bar to force either one
 - IBM Plex Sans and Mono fonts and Lucide icons, both free and bundled with the app (no external requests)

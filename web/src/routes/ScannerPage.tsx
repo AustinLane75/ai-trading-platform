@@ -77,38 +77,42 @@ export function ScannerPage() {
 
   const columns: Column<SymbolSummary>[] = [
     { header: 'Symbol', cell: (s) => <span className="font-semibold">{s.symbol}</span> },
-    { header: 'Last', cell: (s) => money(s.last_close), align: 'right' },
+    { header: 'Price', info: 'price', cell: (s) => money(s.last_close), align: 'right' },
     {
       header: 'Change',
+      info: 'changePct',
       cell: (s) => <span className={plTone(s.change_pct)}>{signedPct(s.change_pct)}</span>,
       align: 'right',
     },
     {
-      header: 'RSI 14',
+      header: 'RSI',
+      info: 'rsi',
       cell: (s) => <span className={rsiTone(s.rsi_14)}>{num(s.rsi_14, 1)}</span>,
       align: 'right',
     },
-    { header: '50-day', cell: (s) => money(s.sma_50), align: 'right' },
-    { header: '200-day', cell: (s) => money(s.sma_200), align: 'right' },
+    { header: '50-day avg', info: 'sma50', cell: (s) => money(s.sma_50), align: 'right' },
+    { header: '200-day avg', info: 'sma200', cell: (s) => money(s.sma_200), align: 'right' },
     {
       header: 'Trend',
+      info: 'trend',
       cell: (s) =>
         s.above_sma_200 == null ? (
           <span className="text-ink-muted">—</span>
         ) : s.above_sma_200 ? (
-          <span className="text-gain">Above 200-day</span>
+          <span className="text-gain">Uptrend</span>
         ) : (
-          <span className="text-loss">Below 200-day</span>
+          <span className="text-loss">Downtrend</span>
         ),
     },
     {
-      header: 'MACD',
+      header: 'Momentum',
+      info: 'macd',
       cell: (s) =>
         s.macd_hist == null ? (
           '—'
         ) : (
           <span className={plTone(s.macd_hist)}>
-            {s.macd_hist > 0 ? 'Above signal' : 'Below signal'}
+            {s.macd_hist > 0 ? 'Strengthening' : 'Weakening'}
           </span>
         ),
     },
@@ -140,7 +144,7 @@ export function ScannerPage() {
     <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Market Scanner"
-        subtitle="Daily indicators for your watchlist. Active strategies scan these symbols."
+        subtitle="Your watchlist with simple daily signals. Active strategies only trade symbols listed here."
         action={
           <div className="flex items-center gap-2">
             <form onSubmit={add} className="flex items-center gap-1">

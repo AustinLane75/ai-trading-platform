@@ -127,8 +127,8 @@ describe('ScannerPage', () => {
     })
     renderPage(<ScannerPage />)
     const table = await screen.findByRole('table')
-    expect(within(table).getByText('Above 200-day')).toBeInTheDocument()
-    expect(within(table).getByText('Below 200-day')).toBeInTheDocument()
+    expect(within(table).getByText('Uptrend')).toBeInTheDocument()
+    expect(within(table).getByText('Downtrend')).toBeInTheDocument()
     expect(within(table).getByText('72.4')).toHaveClass('text-loss')
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sync prices' }))

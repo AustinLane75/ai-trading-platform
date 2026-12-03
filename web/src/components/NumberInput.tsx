@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 /** A number field with a small up/down stepper attached to its right edge,
  *  so the arrows never cover the value. */
 export function NumberInput({
+  id,
   label,
   value,
   min,
@@ -12,6 +13,7 @@ export function NumberInput({
   disabled = false,
   width = 'w-14',
 }: {
+  id?: string
   label: string
   value: number
   min: number
@@ -33,6 +35,7 @@ export function NumberInput({
   return (
     <span className="inline-flex h-6 items-stretch border border-line-strong bg-panel focus-within:border-accent">
       <input
+        id={id}
         type="number"
         aria-label={label}
         min={min}

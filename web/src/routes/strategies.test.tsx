@@ -72,7 +72,7 @@ describe('StrategiesPage', () => {
       'POST /strategies/s1/activate': [200, { ...strategy, status: 'active' }],
     })
     renderPage(<StrategiesPage />)
-    expect(await screen.findByLabelText('Buy below RSI')).toHaveValue(40)
+    expect(await screen.findByLabelText('Buy when RSI is below')).toHaveValue(40)
     expect(await screen.findByText(/Risk engine: Kill switch is on/)).toHaveClass('text-loss')
     expect(screen.getByText('Nov 30, 2026')).toBeInTheDocument()
 
@@ -92,10 +92,12 @@ describe('StrategiesPage', () => {
     })
     renderPage(<StrategiesPage />)
     const u = userEvent.setup()
-    const fast = await screen.findByLabelText('Fast average')
+    const fast = await screen.findByLabelText('Short-term average')
     await u.clear(fast)
     await u.type(fast, '200')
-    expect(screen.getByText('Fast average must be shorter than slow average.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Short-term average must be shorter than long-term average.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
