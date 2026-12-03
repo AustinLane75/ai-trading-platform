@@ -1,12 +1,24 @@
 import { useEffect } from 'react'
 import { ApiError, api } from '../api/client'
+import type { GlossaryKey } from '../lib/glossary'
+import { Term } from './InfoTip'
 import { useApi } from '../hooks/useApi'
 import { marketTime, money, plTone, signedMoney, signedPct } from '../lib/format'
 
-function Item({ label, children }: { label: string; children: React.ReactNode }) {
+function Item({
+  label,
+  info,
+  children,
+}: {
+  label: string
+  info: GlossaryKey
+  children: React.ReactNode
+}) {
   return (
     <div className="flex items-baseline gap-2 whitespace-nowrap border-r border-line px-4 first:pl-0">
-      <span className="text-[11px] uppercase tracking-[0.06em] text-ink-muted">{label}</span>
+      <span className="text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+        <Term k={info}>{label}</Term>
+      </span>
       {children}
     </div>
   )
@@ -41,25 +53,25 @@ export function AccountStrip() {
         <span className="text-ink-muted">Alpaca paper account not connected</span>
       ) : (
         <>
-          <Item label="Equity">
+          <Item label="Account value" info="accountValue">
             <span className="num text-ink">{money(a?.equity)}</span>
           </Item>
-          <Item label="Day P&L">
+          <Item label="Today" info="todayPl">
             <span className={`num ${plTone(a?.day_pl)}`}>
               {signedMoney(a?.day_pl)}{' '}
               <span className="text-ink-muted">({signedPct(a?.day_pl_pct)})</span>
             </span>
           </Item>
-          <Item label="Buying power">
+          <Item label="Buying power" info="buyingPower">
             <span className="num text-ink">{money(a?.buying_power)}</span>
           </Item>
-          <Item label="Cash">
+          <Item label="Cash" info="cash">
             <span className="num text-ink">{money(a?.cash)}</span>
           </Item>
         </>
       )}
       {clock.data && (
-        <Item label="Market">
+        <Item label="Market" info="market">
           <span className={clock.data.is_open ? 'text-gain' : 'text-ink'}>
             {clock.data.is_open
               ? `Open · closes ${marketTime(clock.data.next_close)}`

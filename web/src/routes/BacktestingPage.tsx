@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import type { Backtest, BacktestSegment, BacktestSummary, BacktestTrade } from '../api/client'
 import { BacktestChart } from '../components/BacktestChart'
 import { ErrorState, Loading } from '../components/ErrorState'
+import { Term } from '../components/InfoTip'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, inputClass, primaryButtonClass } from '../components/Panel'
 import { Table } from '../components/Table'
@@ -107,10 +108,14 @@ export function BacktestingPage() {
     <div className="mx-auto max-w-[1400px] space-y-3">
       <PageHeader
         title="Backtesting"
-        subtitle="Replay a strategy over past prices with the same rules, costs and risk limits as live."
+        subtitle="See how a strategy would have done on past prices, with the same rules, costs and limits as live."
       />
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
-        <Panel className="xl:col-span-3" title="New backtest">
+        <Panel
+          className="xl:col-span-3"
+          title="New backtest"
+          description="Pick a strategy and a date range. Results are compared with simply buying and holding SPY."
+        >
           <form onSubmit={submit} className="grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
             <label className="flex items-center justify-between gap-2">
               <span>Strategy</span>
@@ -154,8 +159,8 @@ export function BacktestingPage() {
                 className={`${inputClass} num w-56`}
               />
             </label>
-            <label className="flex items-center justify-between gap-2">
-              <span title="Paid on every buy and sell. 5 = 0.05%.">Slippage</span>
+            <div className="flex items-center justify-between gap-2">
+              <Term k="slippage">Slippage</Term>
               <span className="flex items-center gap-1">
                 <NumberInput
                   label="Slippage"
@@ -166,9 +171,9 @@ export function BacktestingPage() {
                   onChange={setSlippage}
                   width="w-24"
                 />
-                <span className="w-16 text-[11px] text-ink-muted">bps / fill</span>
+                <span className="w-16 text-[11px] text-ink-muted">bps / trade</span>
               </span>
-            </label>
+            </div>
             <label className="flex items-center justify-between gap-2">
               <span>To</span>
               <input
@@ -180,10 +185,8 @@ export function BacktestingPage() {
                 className={`${inputClass} num w-56`}
               />
             </label>
-            <label className="flex items-center justify-between gap-2">
-              <span title="Alpaca charges no commission on US stocks. Add one to be conservative.">
-                Commission
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <Term k="commission">Commission</Term>
               <span className="flex items-center gap-1">
                 <NumberInput
                   label="Commission"
@@ -196,7 +199,7 @@ export function BacktestingPage() {
                 />
                 <span className="w-16 text-[11px] text-ink-muted">$ / share</span>
               </span>
-            </label>
+            </div>
             <div className="flex items-center gap-3 md:col-span-2">
               <button
                 type="submit"
@@ -304,11 +307,13 @@ function segmentColumns(benchmark: string): Column<BacktestSegment>[] {
   return [
     {
       header: 'Period',
+      info: 'splits',
       cell: (s) => <span className={s.name === 'full' ? 'font-semibold' : ''}>{s.label}</span>,
     },
     { header: 'Dates', cell: (s) => `${tradingDay(s.start)} – ${tradingDay(s.end)}` },
     {
       header: 'Return',
+      info: 'totalReturn',
       cell: (s) => (
         <span className={plTone(s.strategy.total_return)}>
           {signedPct(s.strategy.total_return, 1)}
@@ -318,6 +323,7 @@ function segmentColumns(benchmark: string): Column<BacktestSegment>[] {
     },
     {
       header: benchmark,
+      info: 'benchmark',
       cell: (s) => (
         <span className={plTone(s.benchmark.total_return)}>
           {signedPct(s.benchmark.total_return, 1)}
@@ -326,17 +332,37 @@ function segmentColumns(benchmark: string): Column<BacktestSegment>[] {
       align: 'right',
     },
     {
-      header: 'Yearly',
+      header: 'Per year',
+      info: 'cagr',
       cell: (s) => <span className={tone(s)}>{signedPct(s.strategy.cagr, 1)}</span>,
       align: 'right',
     },
-    { header: 'Max drawdown', cell: (s) => pct(s.strategy.max_drawdown), align: 'right' },
-    { header: `${benchmark} drawdown`, cell: (s) => pct(s.benchmark.max_drawdown), align: 'right' },
-    { header: 'Sharpe', cell: (s) => num(s.strategy.sharpe, 2), align: 'right' },
+    {
+      header: 'Worst drop',
+      info: 'drawdown',
+      cell: (s) => pct(s.strategy.max_drawdown),
+      align: 'right',
+    },
+    {
+      header: `${benchmark} worst drop`,
+      cell: (s) => pct(s.benchmark.max_drawdown),
+      align: 'right',
+    },
+    { header: 'Sharpe', info: 'sharpe', cell: (s) => num(s.strategy.sharpe, 2), align: 'right' },
     { header: 'Trades', cell: (s) => num(s.strategy.trades, 0), align: 'right' },
-    { header: 'Win rate', cell: (s) => pct(s.strategy.win_rate), align: 'right' },
-    { header: 'Profit factor', cell: (s) => num(s.strategy.profit_factor, 2), align: 'right' },
-    { header: 'Invested', cell: (s) => pct(s.strategy.time_invested), align: 'right' },
+    { header: 'Win rate', info: 'winRate', cell: (s) => pct(s.strategy.win_rate), align: 'right' },
+    {
+      header: 'Profit factor',
+      info: 'profitFactor',
+      cell: (s) => num(s.strategy.profit_factor, 2),
+      align: 'right',
+    },
+    {
+      header: 'Time invested',
+      info: 'timeInvested',
+      cell: (s) => pct(s.strategy.time_invested),
+      align: 'right',
+    },
   ]
 }
 
@@ -344,12 +370,12 @@ const tradeColumns: Column<BacktestTrade>[] = [
   { header: 'Symbol', cell: (t) => <span className="font-semibold">{t.symbol}</span> },
   { header: 'Bought', cell: (t) => tradingDay(t.entry_date) },
   { header: 'Sold', cell: (t) => (t.open_at_end ? 'Still open' : tradingDay(t.exit_date)) },
-  { header: 'Qty', cell: (t) => num(t.qty, 0), align: 'right' },
-  { header: 'Entry', cell: (t) => money(t.entry_price), align: 'right' },
-  { header: 'Exit', cell: (t) => money(t.exit_price), align: 'right' },
-  { header: 'Days', cell: (t) => num(t.held_days, 0), align: 'right' },
+  { header: 'Shares', cell: (t) => num(t.qty, 0), align: 'right' },
+  { header: 'Bought at', cell: (t) => money(t.entry_price), align: 'right' },
+  { header: 'Sold at', cell: (t) => money(t.exit_price), align: 'right' },
+  { header: 'Days held', cell: (t) => num(t.held_days, 0), align: 'right' },
   {
-    header: 'P&L',
+    header: 'Gain/loss',
     cell: (t) => <span className={plTone(t.pnl)}>{signedMoney(t.pnl)}</span>,
     align: 'right',
   },

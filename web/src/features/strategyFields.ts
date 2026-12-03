@@ -28,8 +28,8 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
     fields: [
       {
         key: 'sma_fast',
-        label: 'Fast average',
-        hint: 'Days in the shorter moving average',
+        label: 'Short-term average',
+        hint: 'Days in the shorter moving average (the medium-term trend). It must be above the long-term average, a sign of an uptrend.',
         min: 5,
         max: 200,
         step: 1,
@@ -38,8 +38,8 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       },
       {
         key: 'sma_slow',
-        label: 'Slow average',
-        hint: 'Days in the longer moving average. Price and the fast average must be above it.',
+        label: 'Long-term average',
+        hint: 'Days in the longer moving average (the long-term trend). The strategy only buys when the price is above it.',
         min: 20,
         max: 400,
         step: 1,
@@ -49,7 +49,7 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       {
         key: 'rsi_period',
         label: 'RSI period',
-        hint: 'Days used to compute RSI',
+        hint: 'How many days RSI looks back. RSI is a 0 to 100 score of recent moves; low means the price just fell. Shorter periods react faster.',
         min: 2,
         max: 50,
         step: 1,
@@ -58,8 +58,8 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       },
       {
         key: 'rsi_entry_max',
-        label: 'Buy below RSI',
-        hint: 'Buy only after a pullback pushes RSI under this',
+        label: 'Buy when RSI is below',
+        hint: 'Buy only after a dip pushes RSI under this. Lower numbers wait for deeper dips.',
         min: 5,
         max: 60,
         step: 1,
@@ -67,14 +67,14 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       },
       {
         key: 'require_macd_rising',
-        label: 'MACD turning up',
-        hint: 'Require the MACD histogram to rise on the signal day',
+        label: 'Wait for momentum to turn up',
+        hint: 'Only buy once momentum (MACD) starts improving, so you are less likely to buy while the price is still falling.',
         kind: 'toggle',
       },
       {
         key: 'min_down_days',
         label: 'Down days in a row',
-        hint: 'Require a run of this many lower closes in a row within the last 10 days. 0 turns it off.',
+        hint: 'Only buy if the dip included this many lower closes in a row within the last 10 days. 0 turns it off.',
         min: 0,
         max: 10,
         step: 1,
@@ -88,8 +88,8 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
     fields: [
       {
         key: 'rsi_exit',
-        label: 'Sell above RSI',
-        hint: 'Take profits once RSI rises above this',
+        label: 'Sell when RSI is above',
+        hint: 'Take profits once RSI rises above this, after a strong run up.',
         min: 50,
         max: 95,
         step: 1,
@@ -97,20 +97,20 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       },
       {
         key: 'exit_below_sma_slow',
-        label: 'Sell if uptrend breaks',
-        hint: 'Sell when the close drops under the slow average',
+        label: 'Sell if the uptrend breaks',
+        hint: 'Sell when the price closes under the long-term average.',
         kind: 'toggle',
       },
       {
         key: 'exit_below_sma_fast',
-        label: 'Sell below fast average',
-        hint: 'Sell when the close drops under the fast average. Off by default: a pullback buy is usually already below it, so this sells the next day.',
+        label: 'Sell below short-term average',
+        hint: 'Sell when the price closes under the short-term average. Off by default: a dip buy is usually already below it, so this would sell the next day.',
         kind: 'toggle',
       },
       {
         key: 'max_holding_days',
-        label: 'Max holding period',
-        hint: 'Sell after this many trading days regardless',
+        label: 'Max days to hold',
+        hint: 'Sell after this many trading days no matter what.',
         min: 1,
         max: 250,
         step: 1,
@@ -120,7 +120,7 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       {
         key: 'stop_atr_multiple',
         label: 'Stop-loss distance',
-        hint: 'Stop = entry price minus this many ATR(14). Placed at Alpaca as a GTC stop order.',
+        hint: "How far below the buy price the automatic stop-loss sits, measured in ATR (a stock's typical daily move). 2 means two typical days of falling.",
         min: 0.5,
         max: 10,
         step: 0.5,
@@ -135,7 +135,7 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       {
         key: 'risk_per_trade_pct',
         label: 'Risk per trade',
-        hint: 'Shares are sized so hitting the stop loses about this much of equity',
+        hint: 'Share counts are sized so that hitting the stop-loss loses about this much of the account.',
         min: 0.1,
         max: 2,
         step: 0.1,
@@ -145,7 +145,7 @@ export const FIELD_GROUPS: { title: string; fields: Field[] }[] = [
       {
         key: 'max_positions',
         label: 'Max positions',
-        hint: 'Most symbols this strategy holds at once',
+        hint: 'The most different stocks this strategy holds at once.',
         min: 1,
         max: 20,
         step: 1,
@@ -165,7 +165,9 @@ export function validate(config: StrategyConfig): string | null {
       }
     }
   }
-  if (config.sma_fast >= config.sma_slow) return 'Fast average must be shorter than slow average.'
-  if (config.rsi_entry_max >= config.rsi_exit) return 'Buy-below RSI must be under sell-above RSI.'
+  if (config.sma_fast >= config.sma_slow)
+    return 'Short-term average must be shorter than long-term average.'
+  if (config.rsi_entry_max >= config.rsi_exit)
+    return 'The buy RSI level must be lower than the sell RSI level.'
   return null
 }

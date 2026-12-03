@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
+import type { GlossaryKey } from '../lib/glossary'
+import { Term } from './InfoTip'
 
 export interface Column<T> {
   header: string
+  /** Glossary entry explaining this column, shown as an (i) next to the header. */
+  info?: GlossaryKey
   cell: (row: T) => ReactNode
   /** Right-aligned columns are numbers and use the monospace font. */
   align?: 'left' | 'right'
@@ -37,7 +41,7 @@ export function Table<T>({
                   c.align === 'right' ? 'text-right' : 'text-left'
                 }`}
               >
-                {c.header}
+                {c.info ? <Term k={c.info}>{c.header}</Term> : c.header}
               </th>
             ))}
           </tr>

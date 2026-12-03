@@ -39,7 +39,7 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-3">
-      <PageHeader title="Dashboard" />
+      <PageHeader title="Dashboard" subtitle="How your paper account is doing, at a glance." />
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Panel
@@ -60,26 +60,29 @@ export function DashboardPage() {
         <Panel title="Balances" flush>
           <KeyValues
             rows={[
-              { label: 'Total equity', value: money(a?.equity) },
+              { label: 'Account value', info: 'accountValue', value: money(a?.equity) },
               {
-                label: "Today's P&L",
+                label: "Today's gain/loss",
+                info: 'todayPl',
                 value: a ? `${signedMoney(a.day_pl)} (${signedPct(a.day_pl_pct)})` : '—',
                 tone: plTone(a?.day_pl),
               },
               {
-                label: 'Overall P&L',
+                label: 'Total gain/loss',
+                info: 'totalPl',
                 value:
                   overallPl != null && base
                     ? `${signedMoney(overallPl)} (${signedPct(overallPl / base)})`
                     : '—',
                 tone: plTone(overallPl),
-                hint: base ? `Since starting value ${money(base)}` : undefined,
+                hint: base ? `Since starting at ${money(base)}` : undefined,
               },
-              { label: 'Cash', value: money(a?.cash) },
-              { label: 'Buying power', value: money(a?.buying_power) },
-              { label: 'Long market value', value: money(a?.long_market_value) },
+              { label: 'Cash', info: 'cash', value: money(a?.cash) },
+              { label: 'Buying power', info: 'buyingPower', value: money(a?.buying_power) },
+              { label: 'Invested in stocks', info: 'invested', value: money(a?.long_market_value) },
               {
-                label: 'Invested',
+                label: '% invested',
+                info: 'investedPct',
                 value:
                   a && a.equity ? `${((a.long_market_value / a.equity) * 100).toFixed(1)}%` : '—',
               },

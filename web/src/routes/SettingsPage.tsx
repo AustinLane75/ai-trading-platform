@@ -66,7 +66,7 @@ export function SettingsPage() {
     <div className="mx-auto max-w-[1000px] space-y-3">
       <PageHeader
         title="Settings"
-        subtitle="Hard limits every order must pass. Strategies and AI can't change them."
+        subtitle="Safety limits for the whole account. Strategies and the AI can't change them."
       />
       {message && (
         <p role="status" className={message.tone === 'ok' ? 'text-ink-muted' : 'text-loss'}>
@@ -136,7 +136,11 @@ function LimitsForm({
   }
 
   return (
-    <Panel title="Risk limits" flush>
+    <Panel
+      title="Risk limits"
+      description="Safety rules checked before every buy. If an order breaks one, it is blocked."
+      flush
+    >
       <div className="divide-y divide-line">
         {LIMIT_FIELDS.map((f) => (
           <label key={f.key} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -212,7 +216,11 @@ function KillSwitch({
   }
 
   return (
-    <Panel title="Kill switch" className={halted ? 'border-l-2 border-l-loss' : ''}>
+    <Panel
+      title="Kill switch"
+      info="killSwitch"
+      className={halted ? 'border-l-2 border-l-loss' : ''}
+    >
       <p className="mb-2">
         Status:{' '}
         {halted ? (
