@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, backtests, health, market, portfolio, risk, strategies, watchlists
+from app.api.v1 import ai, auth, backtests, health, market, portfolio, risk, strategies, watchlists
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
@@ -11,3 +11,4 @@ api_router.include_router(watchlists.router)
 api_router.include_router(strategies.router)
 api_router.include_router(risk.router)
 api_router.include_router(backtests.router)
+api_router.include_router(ai.router)

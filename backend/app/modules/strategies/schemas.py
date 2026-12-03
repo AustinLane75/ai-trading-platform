@@ -38,7 +38,9 @@ class TrendPullbackConfig(BaseModel):
     risk_per_trade_pct: float = Field(
         1.0, gt=0, le=2.0, description="Equity lost if the stop is hit, in percent"
     )
-    max_positions: int = Field(5, ge=1, le=20)
+    max_positions: int = Field(
+        5, ge=1, le=20, description="Most symbols this strategy holds at once"
+    )
 
     @model_validator(mode="after")
     def fast_below_slow(self) -> "TrendPullbackConfig":
@@ -56,6 +58,8 @@ StrategyStatus = Literal["draft", "active", "paused", "retired"]
 class StrategyCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     config: StrategyConfig = Field(default_factory=TrendPullbackConfig)
+    # "ai" marks settings drafted by the Strategy Builder; kept on the version for the record.
+    source: Literal["template", "ai"] = "template"
 
 
 class StrategyUpdate(BaseModel):

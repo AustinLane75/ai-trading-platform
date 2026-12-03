@@ -310,6 +310,28 @@ export interface BacktestSummary {
   created_at: string
 }
 
+export interface AIStatus {
+  configured: boolean
+  model: string
+  used_today: number
+  daily_limit: number
+}
+
+export interface StrategyDraft {
+  name: string
+  summary: string
+  reasoning: string[]
+  unsupported: string[]
+  config: StrategyConfig
+  model: string
+}
+
+export interface Explanation {
+  summary: string
+  points: string[]
+  model: string
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string
@@ -429,8 +451,15 @@ export const api = {
   watchlistSummary: () => request<SymbolSummary[]>('/market/watchlist-summary'),
   syncBars: () => request<SyncResult>('/market/sync', { method: 'POST' }),
   strategies: () => request<Strategy[]>('/strategies'),
-  createStrategy: (name: string, config: Partial<StrategyConfig> = {}) =>
-    request<Strategy>('/strategies', { method: 'POST', body: JSON.stringify({ name, config }) }),
+  createStrategy: (
+    name: string,
+    config: Partial<StrategyConfig> = {},
+    source: 'template' | 'ai' = 'template',
+  ) =>
+    request<Strategy>('/strategies', {
+      method: 'POST',
+      body: JSON.stringify({ name, config, source }),
+    }),
   updateStrategy: (id: string, changes: { name?: string; config?: StrategyConfig }) =>
     request<Strategy>(`/strategies/${id}`, { method: 'PATCH', body: JSON.stringify(changes) }),
   setStrategyStatus: (id: string, action: 'activate' | 'pause' | 'retire') =>
@@ -451,6 +480,14 @@ export const api = {
   backtests: () => request<BacktestSummary[]>('/backtests'),
   backtest: (id: string) => request<Backtest>(`/backtests/${id}`),
   deleteBacktest: (id: string) => request<void>(`/backtests/${id}`, { method: 'DELETE' }),
+  aiStatus: () => request<AIStatus>('/ai/status'),
+  draftStrategy: (prompt: string) =>
+    request<StrategyDraft>('/ai/strategy-draft', {
+      method: 'POST',
+      body: JSON.stringify({ prompt }),
+    }),
+  explainDecision: (id: string) =>
+    request<Explanation>(`/ai/explain/decisions/${id}`, { method: 'POST' }),
   riskSettings: () => request<RiskSettings>('/risk/settings'),
   updateRiskSettings: (limits: RiskLimits) =>
     request<RiskSettings>('/risk/settings', { method: 'PUT', body: JSON.stringify(limits) }),

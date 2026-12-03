@@ -14,9 +14,11 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ.setdefault("JWT_SECRET", "test-secret-that-is-long-enough-for-hs256-signing")
 os.environ["ENVIRONMENT"] = "test"
 os.environ["ALLOW_REGISTRATION"] = "true"
-# Tests never talk to the real Alpaca.
+# Tests never talk to the real Alpaca...
 os.environ["ALPACA_API_KEY"] = ""
 os.environ["ALPACA_SECRET_KEY"] = ""
+# ...or the real OpenAI: a test run must never cost money.
+os.environ["OPENAI_API_KEY"] = ""
 
 from collections.abc import Iterator  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -31,6 +33,8 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.api.deps import get_optional_broker, get_optional_market_data  # noqa: E402
 from app.core.db import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modules.ai.client import get_ai_client  # noqa: E402
+from app.modules.ai.fake import FakeAI  # noqa: E402
 from app.modules.broker.client import get_broker  # noqa: E402
 from app.modules.broker.fake import FakeBroker  # noqa: E402
 from app.modules.market_data.client import get_market_data  # noqa: E402
@@ -69,16 +73,22 @@ def broker() -> FakeBroker:
 
 
 @pytest.fixture
+def ai() -> FakeAI:
+    return FakeAI()
+
+
+@pytest.fixture
 def market_data() -> FakeMarketData:
     return FakeMarketData()
 
 
 @pytest.fixture
-def client(broker: FakeBroker, market_data: FakeMarketData) -> Iterator[TestClient]:
+def client(broker: FakeBroker, market_data: FakeMarketData, ai: FakeAI) -> Iterator[TestClient]:
     app.dependency_overrides[get_broker] = lambda: broker
     app.dependency_overrides[get_optional_broker] = lambda: broker
     app.dependency_overrides[get_market_data] = lambda: market_data
     app.dependency_overrides[get_optional_market_data] = lambda: market_data
+    app.dependency_overrides[get_ai_client] = lambda: ai
     yield TestClient(app)
     app.dependency_overrides.clear()
 

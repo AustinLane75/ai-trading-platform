@@ -48,6 +48,8 @@ class Decision(TimestampMixin, Base):
     qty: Mapped[int | None] = mapped_column(Integer)
     risk_reasons: Mapped[list] = mapped_column(JSONB, default=list)
     position_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    # Plain-English explanation from the AI, saved so it's only paid for once.
+    explanation: Mapped[dict | None] = mapped_column(JSONB)
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

@@ -41,6 +41,13 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Downloads older daily prices from Alpaca on first use (free plan); every run is saved with the exact rules and settings used
 - Tested for no look-ahead: future prices can't change past results, and the fast backtest path gives the same answer as live evaluation on every day
 
+**Phase 5: AI strategy builder (OpenAI, paid per request)**
+- Strategy Builder page: describe how you want to trade in plain English; the AI drafts Trend pullback settings, says why it chose each change, and lists anything you asked for that the template can't do (short selling, options, leverage...)
+- The AI only proposes. Its settings are checked by the same rules as a hand-made strategy (out-of-range answers are sent back once, then rejected), saved only when you click Save, and saved as a draft that never trades until you backtest and activate it
+- "Explain" on any decision in the log: a plain-English explanation of what the strategy saw and, for blocked orders, which risk limit stopped it and why. Saved, so each explanation is paid for once
+- Cost guards: a daily request limit per user (50 by default), every request logged with its token counts, and `OPENAI_API_KEY` optional (the rest of the app works without it)
+- Model is one setting: `OPENAI_MODEL` (default `gpt-6.2-sol`)
+
 **Interface**
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
 - Follows your computer's light or dark setting, with a switch in the top bar to force either one
@@ -50,7 +57,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | --- | --- |
 | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Scanner, dark theme](docs/screenshots/scanner-dark.png) |
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
-|  | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
+| ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
 
 _Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._
 
@@ -111,6 +118,7 @@ ai-trading-platform/
 │   │   ├── api/v1/         # HTTP endpoints (thin: they call modules)
 │   │   └── modules/        # business logic, one folder per module
 │   │       ├── auth/       # users and sign-in
+│   │       ├── ai/         # OpenAI client, strategy drafts, explanations, usage log
 │   │       ├── audit/      # append-only log of important actions
 │   │       ├── backtest/   # replay strategies over history, metrics, saved runs
 │   │       ├── broker/     # Alpaca paper account

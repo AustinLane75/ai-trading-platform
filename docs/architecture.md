@@ -41,6 +41,10 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 22 | Next-open fills, slippage on every fill, stop fills at the stop or the gap open, cash never goes negative | Conservative and close to how Alpaca would actually fill the live strategy |
 | 23 | Train / validation / out-of-sample as three back-to-back slices, each with fresh cash, always compared with SPY buy-and-hold | Shows whether results hold up outside the period you looked at; there is no parameter optimizer yet, so nothing is tuned on the later slices |
 | 24 | Backtests run inside the request and are saved with their exact config and settings | Fast enough not to need a job queue yet; any result can be revisited |
+| 25 | AI goes through our own `AIClient` interface using OpenAI Structured Outputs (Responses API, `store=False`) | Answers always arrive as typed fields; tests use a fake and never spend money |
+| 26 | The AI's answer schema has no limits; the real `TrendPullbackConfig` validates it, with one retry that feeds back the errors | The AI cannot produce a strategy the rest of the app wouldn't accept; the allowed ranges in the prompt are generated from that same schema |
+| 27 | AI drafts are returned, not saved; saving creates a draft strategy marked `source=ai` | A human reviews, backtests and activates every strategy |
+| 28 | Daily per-user AI request limit, every call logged with tokens, explanations cached on the decision | Spending stays bounded and visible, and the same question is never paid for twice |
 
 ## Known limits (Phase 3)
 
@@ -61,7 +65,7 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 1. **Foundation** (done): Compose, FastAPI, PostgreSQL + Alembic, auth, web shell, CI.
 2. **Market data and portfolio** (done): Alpaca paper account sync, daily bars cache, indicators, live dashboard.
 3. **Strategy engine and risk** (done): built-in swing strategy, risk engine, execution, kill switch, decision log.
-4. **Backtesting** (this phase): costs, slippage, walk-forward splits, metrics vs SPY.
-5. **AI**: strategy builder with Structured Outputs, trade explanations, then news and briefing.
+4. **Backtesting** (done): costs, slippage, walk-forward splits, metrics vs SPY.
+5. **AI** (this phase): strategy builder with Structured Outputs, trade explanations, then news and briefing.
 
 Each phase ships as a pull request with tests and only starts after the previous phase's gate passes.

@@ -1,9 +1,10 @@
-import { Eye, Pause, Play, Plus, Save } from 'lucide-react'
+import { Eye, Pause, Play, Plus, Save, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../api/client'
 import type {
   Decision,
+  Explanation,
   PreviewResult,
   Strategy,
   StrategyConfig,
@@ -11,7 +12,14 @@ import type {
 } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
 import { NumberInput } from '../components/NumberInput'
-import { PageHeader, Panel, buttonClass, inputClass, primaryButtonClass } from '../components/Panel'
+import {
+  PageHeader,
+  Panel,
+  buttonClass,
+  inputClass,
+  linkClass,
+  primaryButtonClass,
+} from '../components/Panel'
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
 import { StatusText } from '../features/StatusText'
@@ -141,12 +149,7 @@ export function StrategiesPage() {
                 {decisions.error ? (
                   <ErrorState error={decisions.error} />
                 ) : decisions.data ? (
-                  <Table
-                    columns={decisionColumns}
-                    rows={decisions.data}
-                    rowKey={(d) => d.id}
-                    empty="No signals yet. Active strategies are checked each weekday at 4:30 PM ET."
-                  />
+                  <DecisionLog decisions={decisions.data} />
                 ) : (
                   <Loading />
                 )}
@@ -389,6 +392,80 @@ const positionColumns: Column<StrategyPosition>[] = [
     cell: (p) => <span className="text-ink-muted">{p.exit_reason ?? '—'}</span>,
   },
 ]
+
+function DecisionLog({ decisions }: { decisions: Decision[] }) {
+  const [explained, setExplained] = useState<Record<string, Explanation | string>>({})
+  const [loading, setLoading] = useState<string | null>(null)
+
+  const explain = async (id: string) => {
+    setLoading(id)
+    try {
+      const result = await api.explainDecision(id)
+      setExplained((prev) => ({ ...prev, [id]: result }))
+    } catch (err) {
+      const text = err instanceof Error ? err.message : 'Something went wrong'
+      setExplained((prev) => ({ ...prev, [id]: text }))
+    } finally {
+      setLoading(null)
+    }
+  }
+
+  const columns: Column<Decision>[] = [
+    ...decisionColumns,
+    {
+      header: '',
+      cell: (d) => (
+        <button
+          type="button"
+          disabled={loading === d.id || d.id in explained}
+          onClick={() => void explain(d.id)}
+          title="Plain-English explanation from the AI (one request, then saved)"
+          className={`${linkClass} inline-flex items-center gap-1 disabled:text-ink-muted disabled:no-underline`}
+        >
+          <Sparkles size={12} strokeWidth={1.75} aria-hidden />
+          {loading === d.id ? 'Explaining…' : 'Explain'}
+        </button>
+      ),
+      align: 'right',
+    },
+  ]
+  const shown = decisions.filter((d) => explained[d.id])
+
+  return (
+    <>
+      <Table
+        columns={columns}
+        rows={decisions}
+        rowKey={(d) => d.id}
+        empty="No signals yet. Active strategies are checked each weekday at 4:30 PM ET."
+      />
+      {shown.map((d) => {
+        const e = explained[d.id]
+        return (
+          <div key={d.id} className="border-t border-line bg-panel-2 px-3 py-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              {d.symbol} · {tradingDay(d.as_of)} · AI explanation
+            </p>
+            {typeof e === 'string' ? (
+              <p className="text-loss">{e}</p>
+            ) : (
+              <>
+                <p className="mt-0.5">{e.summary}</p>
+                {e.points.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5 text-ink-muted">
+                    {e.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
+        )
+      })}
+    </>
+  )
+}
 
 const decisionColumns: Column<Decision>[] = [
   { header: 'Bar date', cell: (d) => tradingDay(d.as_of) },
