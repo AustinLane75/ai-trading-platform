@@ -44,7 +44,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <Logo />
         <PaperBadge />
       </header>
-      <div className="flex flex-1 flex-col items-center px-4 pt-[9vh]">
+      <main className="flex flex-1 flex-col items-center px-4 pt-[9vh]">
         <div className="mb-7">
           <BrandLockup />
         </div>
@@ -95,7 +95,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             </Link>
           </p>
         </form>
-      </div>
+      </main>
     </div>
   )
 }

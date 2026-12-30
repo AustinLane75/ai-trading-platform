@@ -84,10 +84,10 @@ export function KeyValues({
   )
 }
 
-export const linkClass = 'text-accent hover:underline'
+export const linkClass = 'text-accent underline underline-offset-2 hover:no-underline'
 export const buttonClass =
   'h-7 border border-line-strong bg-panel-2 px-3 text-ink hover:border-ink-muted disabled:opacity-50'
 export const primaryButtonClass =
-  'h-7 border border-accent bg-accent px-3 font-medium text-white hover:brightness-110 disabled:opacity-50'
+  'h-7 border border-accent bg-accent px-3 font-medium text-on-fill hover:brightness-110 disabled:opacity-50'
 export const inputClass =
   'h-7 border border-line-strong bg-panel px-2 text-ink outline-none focus:border-accent'

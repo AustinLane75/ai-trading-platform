@@ -63,7 +63,9 @@ function Health({ card }: { card: Scorecard }) {
         <table className="mt-2 w-full border-y border-line text-[12px]">
           <thead>
             <tr className="text-left text-ink-muted">
-              <th className="py-1 font-medium"></th>
+              <th className="py-1 font-medium">
+                <span className="sr-only">Details</span>
+              </th>
               <th className="py-1 text-right font-medium">Paper</th>
               <th className="py-1 text-right font-medium">Backtest</th>
             </tr>

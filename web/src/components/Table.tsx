@@ -41,7 +41,11 @@ export function Table<T>({
                   c.align === 'right' ? 'text-right' : 'text-left'
                 }`}
               >
-                {c.info ? <Term k={c.info}>{c.header}</Term> : c.header}
+                {c.info ? (
+                  <Term k={c.info}>{c.header}</Term>
+                ) : (
+                  c.header || <span className="sr-only">Actions</span>
+                )}
               </th>
             ))}
           </tr>

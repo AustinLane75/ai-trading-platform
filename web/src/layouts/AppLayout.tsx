@@ -1,6 +1,6 @@
-import { LogOut, Menu, UserRound, X } from 'lucide-react'
+import { CircleHelp, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { AccountStrip } from '../components/AccountStrip'
 import { Logo } from '../components/Brand'
@@ -57,6 +57,13 @@ export function AppLayout() {
             <UserRound size={14} strokeWidth={1.75} aria-hidden />
             {user?.email}
           </span>
+          <Link
+            to="/help"
+            className="hidden items-center gap-1.5 text-ink-muted hover:text-ink lg:inline-flex"
+          >
+            <CircleHelp size={14} strokeWidth={1.75} aria-hidden />
+            Help
+          </Link>
           <button
             type="button"
             onClick={() => void logout()}
@@ -95,6 +102,9 @@ export function AppLayout() {
             <span className="min-w-0 truncate text-ink-muted">{user?.email}</span>
             <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
               <ThemeSwitch />
+              <Link to="/help" className="text-ink-muted hover:text-ink">
+                Help
+              </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
