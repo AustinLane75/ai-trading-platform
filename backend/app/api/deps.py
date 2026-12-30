@@ -9,9 +9,10 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import decode_access_token
 from app.modules.auth.models import User
-from app.modules.broker.client import BrokerClient, BrokerNotConfiguredError, get_broker
-from app.modules.market_data.client import MarketDataClient, get_market_data
-from app.modules.news.client import NewsClient, get_news_client, get_optional_news_client
+from app.modules.broker import connections
+from app.modules.broker.client import BrokerClient, BrokerNotConfiguredError
+from app.modules.market_data.client import MarketDataClient
+from app.modules.news.client import NewsClient
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -41,31 +42,51 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+# Alpaca, through the signed-in user's own account (app.modules.broker.connections).
+# Each raises BrokerNotConfiguredError, a 503 asking them to connect, when they haven't.
+# Tests replace these functions with fakes.
+
+
+def get_broker(user: CurrentUser, db: DbSession) -> BrokerClient:
+    return connections.broker_for(db, user.id)
+
+
+def get_market_data(user: CurrentUser, db: DbSession) -> MarketDataClient:
+    return connections.market_data_for(db, user.id)
+
+
+def get_news_client(user: CurrentUser, db: DbSession) -> NewsClient:
+    return connections.news_for(db, user.id)
+
+
 Broker = Annotated[BrokerClient, Depends(get_broker)]
 MarketData = Annotated[MarketDataClient, Depends(get_market_data)]
+NewsFeed = Annotated[NewsClient, Depends(get_news_client)]
 
 
-def get_optional_broker() -> BrokerClient | None:
-    """For actions that must work even without Alpaca keys, like the kill switch."""
+def get_optional_broker(user: CurrentUser, db: DbSession) -> BrokerClient | None:
+    """For actions that must work even without Alpaca, like the kill switch."""
     try:
-        return get_broker()
+        return connections.broker_for(db, user.id)
+    except BrokerNotConfiguredError:
+        return None
+
+
+def get_optional_market_data(user: CurrentUser, db: DbSession) -> MarketDataClient | None:
+    """For work that can fall back to cached prices when Alpaca isn't connected."""
+    try:
+        return connections.market_data_for(db, user.id)
+    except BrokerNotConfiguredError:
+        return None
+
+
+def get_optional_news_client(user: CurrentUser, db: DbSession) -> NewsClient | None:
+    try:
+        return connections.news_for(db, user.id)
     except BrokerNotConfiguredError:
         return None
 
 
 OptionalBroker = Annotated[BrokerClient | None, Depends(get_optional_broker)]
-
-
-def get_optional_market_data() -> MarketDataClient | None:
-    """For work that can fall back to cached prices when Alpaca isn't connected."""
-    try:
-        return get_market_data()
-    except BrokerNotConfiguredError:
-        return None
-
-
 OptionalMarketData = Annotated[MarketDataClient | None, Depends(get_optional_market_data)]
-
-
-NewsFeed = Annotated[NewsClient, Depends(get_news_client)]
 OptionalNews = Annotated[NewsClient | None, Depends(get_optional_news_client)]

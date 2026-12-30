@@ -61,12 +61,14 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 42 | Refresh token in an httpOnly SameSite=Strict cookie scoped to `/api/v1/auth`, plus a required custom header on refresh/logout instead of a CSRF token | Page scripts can't steal the long-lived token, and the custom header blocks cross-site requests. It's OWASP's recommended defense for APIs that don't render forms, and it needs no token store |
 | 43 | Per-account lockout stored in the database; per-address and unknown-email limits in memory | Lockouts survive restarts. Unknown emails lock the same way as real ones, so the lockout can't reveal who has an account |
 | 44 | Security events (sign-ins, failures, lockouts, password changes, token reuse) stored per user and shown in Settings, and deleted with the account | Users can spot someone else trying to get in, and nothing outlives the account |
+| 45 | Each user connects their own Alpaca paper account; keys encrypted with Fernet (`BROKER_KEYS_SECRET`), checked with Alpaca before saving, never returned. The `.env` keys serve only the owner. The worker runs every Alpaca job once per connected user | Users never share a balance, positions or kill switch, and market data reaches each user through their own Alpaca keys |
 
 ## Known limits (Phase 3)
 
 - Shares are sized from the previous close. If the stock gaps at the open, the fill price differs; the stop is then set from the real fill price.
 - Alpaca paper trading does not simulate slippage, fees or market impact, so paper results will look a little better than live would.
-- All users share the one Alpaca paper account in `.env`. "Sell everything" on the kill switch sells every position in that account. Per-user broker accounts come before any multi-user launch.
+- Each user trades in their own Alpaca paper account (decision 45). "Sell everything" on the kill switch sells every position in *that user's* account, including any opened by hand.
+- Daily bars and news are cached in shared tables. Each user's own keys fetch their watchlist, but a symbol another user already fetched is read from the cache. Whether that counts as redistribution under Alpaca's data terms is an open question for Alpaca.
 - A strategy only sells shares it bought itself; positions you open by hand in Alpaca are never touched (except by "sell everything").
 
 ## Known limits (Phase 4)
@@ -91,7 +93,7 @@ Each phase ships as a pull request with tests and only starts after the previous
 
 - Alpaca's news API is free today but was launched as a beta; Alpaca says it will give notice before any pricing change.
 - Headlines and summaries only, no full articles. The briefing can only be as good as those summaries.
-- The briefing reads the one shared Alpaca account, like the rest of the app.
+- The briefing reads the user's own Alpaca account, like the rest of the app.
 
 ## Known limits (weekly coach)
 

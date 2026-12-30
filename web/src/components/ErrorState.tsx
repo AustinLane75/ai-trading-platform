@@ -1,22 +1,20 @@
 import { ApiError } from '../api/client'
-import { buttonClass } from './Panel'
+import { Link } from 'react-router-dom'
+import { buttonClass, linkClass } from './Panel'
 
 /** Explains a failed load. Missing Alpaca keys get setup steps instead of an error. */
 export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   if (error instanceof ApiError && error.code === 'broker_not_configured') {
     return (
       <div className="border border-line border-l-2 border-l-paper bg-panel p-3">
-        <p className="font-medium text-ink">Connect your Alpaca paper account</p>
-        <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-ink-muted">
-          <li>Sign in at alpaca.markets and open the Paper Trading dashboard.</li>
-          <li>Generate an API key and secret.</li>
-          <li>
-            Add them to <code className="num text-ink">.env</code> as{' '}
-            <code className="num text-ink">ALPACA_API_KEY</code> and{' '}
-            <code className="num text-ink">ALPACA_SECRET_KEY</code>, then run{' '}
-            <code className="num text-ink">make up</code>.
-          </li>
-        </ol>
+        <p className="font-medium text-ink">Connect your Alpaca practice account</p>
+        <p className="mt-1 text-ink-muted">
+          Prices, balances and trading come from your own free Alpaca paper account. It takes about
+          five minutes.{' '}
+          <Link className={linkClass} to="/settings#alpaca">
+            Connect it in Settings
+          </Link>
+        </p>
       </div>
     )
   }

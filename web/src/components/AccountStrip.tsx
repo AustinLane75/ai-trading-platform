@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
-import { ApiError, api } from '../api/client'
+import { Link } from 'react-router-dom'
+import { ApiError, BROKER_CHANGED, api } from '../api/client'
+import { linkClass } from './Panel'
 import type { GlossaryKey } from '../lib/glossary'
 import { Term } from './InfoTip'
 import { useApi } from '../hooks/useApi'
@@ -39,7 +41,11 @@ export function AccountStrip() {
       reloadClock()
       reloadHealth()
     }, 60_000)
-    return () => clearInterval(timer)
+    window.addEventListener(BROKER_CHANGED, reloadAccount)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener(BROKER_CHANGED, reloadAccount)
+    }
   }, [reloadAccount, reloadClock, reloadHealth])
 
   const a = account.data
@@ -50,7 +56,12 @@ export function AccountStrip() {
   return (
     <div className="flex h-9 items-center overflow-x-auto border-b border-line bg-panel px-4 text-[12px]">
       {notConnected ? (
-        <span className="text-ink-muted">Alpaca paper account not connected</span>
+        <span className="text-ink-muted">
+          Alpaca practice account not connected.{' '}
+          <Link className={linkClass} to="/settings#alpaca">
+            Connect it
+          </Link>
+        </span>
       ) : (
         <>
           <Item label="Account value" info="accountValue">

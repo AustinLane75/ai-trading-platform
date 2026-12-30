@@ -10,6 +10,7 @@ import {
   DeleteAccountPanel,
   SignInActivityPanel,
 } from '../features/AccountPanels'
+import { BrokerPanel } from '../features/BrokerPanel'
 import { WaitlistPanel } from '../features/WaitlistPanel'
 import { useApi } from '../hooks/useApi'
 
@@ -72,8 +73,9 @@ export function SettingsPage() {
     <div className="mx-auto max-w-[1000px] space-y-3">
       <PageHeader
         title="Settings"
-        subtitle="Safety limits, sign-in and your account. Strategies and the AI can't change these."
+        subtitle="Your practice account, safety limits and sign-in. Strategies and the AI can't change these."
       />
+      <BrokerPanel />
       {message && (
         <p role="status" className={message.tone === 'ok' ? 'text-ink-muted' : 'text-loss'}>
           {message.text}

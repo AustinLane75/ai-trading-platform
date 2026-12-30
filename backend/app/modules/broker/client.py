@@ -21,7 +21,6 @@ from alpaca.trading.requests import (
     StopOrderRequest,
 )
 
-from app.core.config import get_settings
 from app.modules.broker.schemas import (
     Account,
     Asset,
@@ -81,6 +80,7 @@ class AlpacaBroker:
         equity, last_equity = _f(a.equity), _f(a.last_equity)
         day_pl = equity - last_equity
         return Account(
+            account_number=str(a.account_number or ""),
             status=str(a.status.value if hasattr(a.status, "value") else a.status),
             currency=a.currency or "USD",
             equity=equity,
@@ -239,17 +239,6 @@ def _order(o) -> Order:  # alpaca.trading.models.Order
     )
 
 
-@lru_cache
+@lru_cache(maxsize=512)
 def _alpaca_broker(api_key: str, secret_key: str) -> AlpacaBroker:
     return AlpacaBroker(api_key, secret_key)
-
-
-def get_broker() -> BrokerClient:
-    """FastAPI dependency. Tests replace it with a FakeBroker."""
-    settings = get_settings()
-    if not settings.alpaca_configured:
-        raise BrokerNotConfiguredError
-    assert settings.alpaca_api_key and settings.alpaca_secret_key  # noqa: S101 - narrowed above
-    return _alpaca_broker(
-        settings.alpaca_api_key.get_secret_value(), settings.alpaca_secret_key.get_secret_value()
-    )

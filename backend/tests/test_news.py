@@ -159,7 +159,7 @@ def test_worker_writes_briefings_for_each_user(
     ai.answers[AIBriefing] = _briefing
     monkeypatch.setattr(type(get_settings()), "openai_configured", property(lambda _: True))
     monkeypatch.setattr(worker, "get_ai_client", lambda: ai)
-    monkeypatch.setattr(worker, "get_broker", lambda: FakeBroker())
+    monkeypatch.setattr(worker, "broker_for", lambda db, uid: FakeBroker())
     worker.write_briefings()
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(Briefing)) == 1

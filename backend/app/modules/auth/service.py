@@ -222,3 +222,20 @@ def recent_events(db: Session, user_id: uuid.UUID, limit: int = 20) -> list[Secu
             .limit(limit)
         )
     )
+
+
+def is_owner(db: Session, user: User) -> bool:
+    """The site owner: anyone in OWNER_EMAILS, or else the first account created."""
+    owners = {e.strip().lower() for e in get_settings().owner_emails.split(",") if e.strip()}
+    if owners:
+        return user.email.lower() in owners
+    first = db.scalar(select(User.id).order_by(User.created_at).limit(1))
+    return first == user.id
+
+
+def owner_ids(db: Session) -> list[uuid.UUID]:
+    owners = {e.strip().lower() for e in get_settings().owner_emails.split(",") if e.strip()}
+    if owners:
+        return [u.id for u in db.scalars(select(User)) if u.email.lower() in owners]
+    first = db.scalar(select(User.id).order_by(User.created_at).limit(1))
+    return [first] if first else []

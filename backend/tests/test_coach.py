@@ -283,7 +283,7 @@ def test_worker_writes_each_review_once(db: Session, ai: FakeAI, monkeypatch) ->
     ai.answers[AICoachReview] = answer()
     monkeypatch.setattr(type(get_settings()), "openai_configured", property(lambda _: True))
     monkeypatch.setattr(worker, "get_ai_client", lambda: ai)
-    monkeypatch.setattr(worker, "get_broker", lambda: FakeBroker())
+    monkeypatch.setattr(worker, "broker_for", lambda db, uid: FakeBroker())
     worker.write_coach_reviews()
     worker.write_coach_reviews()
     assert len(ai.prompts) == 1

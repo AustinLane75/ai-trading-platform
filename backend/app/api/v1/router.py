@@ -4,6 +4,7 @@ from app.api.v1 import (
     ai,
     auth,
     backtests,
+    broker,
     health,
     market,
     news,
@@ -28,3 +29,4 @@ api_router.include_router(ai.router)
 api_router.include_router(news.router)
 api_router.include_router(scorecards.router)
 api_router.include_router(waitlist.router)
+api_router.include_router(broker.router)

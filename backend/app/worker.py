@@ -14,15 +14,21 @@ unless noted.
 
 Every hour, every day  coach: write the weekly review once it is due (Sunday 5 PM).
            Checking hourly means a computer that was asleep on Sunday catches up.
+
+Every job that talks to Alpaca runs once per connected user, with that user's own
+keys (app.modules.broker.connections). One user's Alpaca error never stops the others.
 """
 
 import logging
+from collections.abc import Callable
 from datetime import datetime
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
@@ -31,38 +37,51 @@ from app.modules.ai import briefing, coach
 from app.modules.ai.client import AIError, get_ai_client
 from app.modules.ai.service import DailyLimitError
 from app.modules.auth.models import User
-from app.modules.broker.client import BrokerError, get_broker
+from app.modules.broker.client import BrokerError, BrokerNotConfiguredError
+from app.modules.broker.connections import (
+    broker_for,
+    connected_user_ids,
+    market_data_for,
+    news_for,
+)
 from app.modules.execution import service as execution
-from app.modules.market_data.client import get_market_data
 from app.modules.market_data.service import sync_daily_bars
-from app.modules.news.client import get_optional_news_client
 from app.modules.news.service import sync_news
-from app.modules.watchlists.service import all_symbols
+from app.modules.watchlists.service import user_symbols
 
 log = logging.getLogger("worker")
 
 MARKET_TZ = "America/New_York"
 
 
-def sync_watchlist_bars() -> None:
-    """Download daily bars for every symbol on any watchlist."""
+def _optional[T](get: Callable[[Session, UUID], T], db: Session, user_id: UUID) -> T | None:
     try:
-        client = get_market_data()
-    except Exception:  # BrokerNotConfiguredError
-        log.warning("Skipping bar sync: Alpaca keys are not set")
-        return
+        return get(db, user_id)
+    except BrokerNotConfiguredError:
+        return None
+
+
+def sync_watchlist_bars() -> None:
+    """Download daily bars for each connected user's watchlist, with their own keys."""
+    done: set[str] = set()
     with SessionLocal() as db:
-        symbols = all_symbols(db)
-        if not symbols:
-            log.info("Skipping bar sync: no watchlist symbols yet")
+        users = connected_user_ids(db)
+        if not users:
+            log.warning("Skipping bar sync: no one has connected Alpaca yet")
             return
-        try:
-            result = sync_daily_bars(db, client, symbols)
-        except BrokerError as exc:
-            # Skip this run rather than guess; the next scheduled run tries again.
-            log.error("Bar sync failed: %s", exc)
-            return
-    log.info("Bar sync done: %s", result.model_dump())
+        for user_id in users:
+            symbols = [s for s in user_symbols(db, user_id) if s not in done]
+            if not symbols:
+                continue
+            try:
+                result = sync_daily_bars(db, market_data_for(db, user_id), symbols)
+            except (BrokerError, BrokerNotConfiguredError) as exc:
+                # Skip this user rather than guess; the next scheduled run tries again.
+                db.rollback()
+                log.error("Bar sync for user %s failed: %s", user_id, exc)
+                continue
+            done.update(symbols)
+            log.info("Bar sync for user %s: %s", user_id, result.model_dump())
 
 
 def evaluate_strategies() -> None:
@@ -72,21 +91,25 @@ def evaluate_strategies() -> None:
 
 
 def sync_watchlist_news() -> None:
-    """Fetch recent headlines for every watchlist symbol. Free with Alpaca."""
-    client = get_optional_news_client()
-    if client is None:
-        log.warning("Skipping news sync: Alpaca keys are not set")
-        return
+    """Fetch recent headlines for each connected user's watchlist. Free with Alpaca."""
+    done: set[str] = set()
     with SessionLocal() as db:
-        symbols = all_symbols(db)
-        if not symbols:
+        users = connected_user_ids(db)
+        if not users:
+            log.warning("Skipping news sync: no one has connected Alpaca yet")
             return
-        try:
-            result = sync_news(db, client, symbols)
-        except BrokerError as exc:
-            log.error("News sync failed: %s", exc)
-            return
-    log.info("News sync done: %s", result.model_dump())
+        for user_id in users:
+            symbols = [s for s in user_symbols(db, user_id) if s not in done]
+            if not symbols:
+                continue
+            try:
+                result = sync_news(db, news_for(db, user_id), symbols)
+            except (BrokerError, BrokerNotConfiguredError) as exc:
+                db.rollback()
+                log.error("News sync for user %s failed: %s", user_id, exc)
+                continue
+            done.update(symbols)
+            log.info("News sync for user %s: %s", user_id, result.model_dump())
 
 
 def write_briefings() -> None:
@@ -95,15 +118,11 @@ def write_briefings() -> None:
         log.info("Skipping briefings: OPENAI_API_KEY is not set")
         return
     ai = get_ai_client()
-    try:
-        broker = get_broker()
-    except Exception:  # BrokerNotConfiguredError
-        broker = None
     with SessionLocal() as db:
         for user_id in db.scalars(select(User.id)).all():
             try:
                 # News was synced just before, so don't fetch again per user.
-                briefing.generate(db, ai, broker, None, user_id)
+                briefing.generate(db, ai, _optional(broker_for, db, user_id), None, user_id)
             except (AIError, DailyLimitError) as exc:
                 db.rollback()
                 log.error("Briefing for user %s skipped: %r", user_id, exc)
@@ -115,17 +134,13 @@ def write_coach_reviews() -> None:
     if not get_settings().openai_configured:
         return
     ai = get_ai_client()
-    try:
-        broker = get_broker()
-    except Exception:  # BrokerNotConfiguredError
-        broker = None
     with SessionLocal() as db:
         for user_id in db.scalars(select(User.id)).all():
             try:
                 period_end = coach.due(db, user_id)
                 if period_end is None:
                     continue
-                coach.generate(db, ai, broker, user_id, period_end)
+                coach.generate(db, ai, _optional(broker_for, db, user_id), user_id, period_end)
                 log.info("Weekly review written for user %s", user_id)
             except Exception as exc:  # advice must never disturb the trading jobs
                 db.rollback()
@@ -140,24 +155,26 @@ def after_close() -> None:
 
 
 def trade() -> None:
-    """Reconcile, execute, reconcile. Does nothing while the market is closed."""
-    try:
-        broker = get_broker()
-    except Exception:  # BrokerNotConfiguredError
-        log.warning("Skipping trade run: Alpaca keys are not set")
-        return
+    """For each connected user: reconcile, execute, reconcile, in their own account.
+    Does nothing while the market is closed."""
     with SessionLocal() as db:
-        try:
-            if not broker.get_clock().is_open:
-                return
-            execution.reconcile(db, broker)
-            result = execution.execute(db, broker)
-            execution.reconcile(db, broker)
-        except BrokerError as exc:
-            db.rollback()
-            log.error("Trade run stopped, Alpaca error: %s", exc)
+        users = connected_user_ids(db)
+        if not users:
+            log.warning("Skipping trade run: no one has connected Alpaca yet")
             return
-    log.info("Trade run: %s", result)
+        for user_id in users:
+            try:
+                broker = broker_for(db, user_id)
+                if not broker.get_clock().is_open:
+                    return  # the same clock for everyone
+                execution.reconcile(db, broker, user_id)
+                result = execution.execute(db, broker, user_id)
+                execution.reconcile(db, broker, user_id)
+            except (BrokerError, BrokerNotConfiguredError) as exc:
+                db.rollback()
+                log.error("Trade run for user %s stopped, Alpaca error: %s", user_id, exc)
+                continue
+            log.info("Trade run for user %s: %s", user_id, result)
 
 
 def build_scheduler() -> BlockingScheduler:

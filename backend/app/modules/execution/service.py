@@ -282,15 +282,22 @@ def _market_date(broker: BrokerClient) -> tuple[bool, date]:
     return clock.is_open, clock.timestamp.astimezone(MARKET_TZ).date()
 
 
-def execute(db: Session, broker: BrokerClient) -> RunResult:
-    """Send pending decisions through the risk engine and on to Alpaca."""
+def execute(db: Session, broker: BrokerClient, user_id: uuid.UUID | None = None) -> RunResult:
+    """Send pending decisions through the risk engine and on to Alpaca.
+
+    `broker` must be the account of the user(s) whose decisions are sent: with
+    per-user Alpaca accounts the worker calls this once per user, passing `user_id`.
+    """
     result = RunResult()
     is_open, today = _market_date(broker)
     if not is_open:
         result.notes.append("Market is closed")
         return result
 
-    pending = list(db.scalars(select(Decision).where(Decision.status == "pending")))
+    query = select(Decision).where(Decision.status == "pending")
+    if user_id is not None:
+        query = query.where(Decision.user_id == user_id)
+    pending = list(db.scalars(query))
     for d in pending:
         if (today - d.as_of).days > DECISION_TTL_DAYS:
             d.status, d.risk_reasons = "expired", ["Signal is too old to act on"]
@@ -298,8 +305,8 @@ def execute(db: Session, broker: BrokerClient) -> RunResult:
     db.commit()
 
     users = {d.user_id for d in pending if d.status == "pending"}
-    for user_id in users:
-        _execute_for_user(db, broker, user_id, result)
+    for uid in users:
+        _execute_for_user(db, broker, uid, result)
     log.info("Execute: %s", result)
     return result
 
@@ -453,11 +460,16 @@ def _release_stop(db: Session, broker: BrokerClient, position: StrategyPosition)
 # ---------------------------------------------------------------- reconcile
 
 
-def reconcile(db: Session, broker: BrokerClient) -> RunResult:
-    """Bring our order and position records in line with Alpaca."""
+def reconcile(db: Session, broker: BrokerClient, user_id: uuid.UUID | None = None) -> RunResult:
+    """Bring our order and position records in line with Alpaca (one user's, when given)."""
     result = RunResult()
     now = utcnow()
-    for order in db.scalars(select(TradeOrder).where(TradeOrder.status.not_in(FINAL_STATUSES))):
+    orders = select(TradeOrder).where(TradeOrder.status.not_in(FINAL_STATUSES))
+    positions = select(StrategyPosition).where(StrategyPosition.status == "open")
+    if user_id is not None:
+        orders = orders.where(TradeOrder.user_id == user_id)
+        positions = positions.where(StrategyPosition.user_id == user_id)
+    for order in db.scalars(orders):
         before = (order.status, order.filled_qty)
         remote = broker.get_order_by_client_id(order.client_order_id)
         if remote is None:
@@ -472,7 +484,7 @@ def reconcile(db: Session, broker: BrokerClient) -> RunResult:
         db.commit()
 
     # Any open position without a working stop gets one (e.g. a stop that failed to send).
-    for position in db.scalars(select(StrategyPosition).where(StrategyPosition.status == "open")):
+    for position in db.scalars(positions):
         if not _live_orders(db, position.id, "stop"):
             _place_stop(db, broker, position)
             result.notes.append(f"Placed missing stop for {position.symbol}")

@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime
 
 from apscheduler.triggers.cron import CronTrigger
@@ -5,6 +6,7 @@ from sqlalchemy import func, select
 
 from app import worker
 from app.core.db import SessionLocal
+from app.modules.auth.models import User
 from app.modules.market_data.fake import FakeMarketData
 from app.modules.market_data.models import Bar
 
@@ -23,13 +25,14 @@ def test_sync_job_runs_after_the_close_on_weekdays() -> None:
 
 def test_sync_job_skips_without_keys(caplog) -> None:
     worker.sync_watchlist_bars()
-    assert "Alpaca keys are not set" in caplog.text
+    assert "no one has connected Alpaca" in caplog.text
 
 
 def test_sync_job_syncs_watchlist_symbols(client, auth, monkeypatch) -> None:
     client.get("/api/v1/watchlists", headers=auth)  # creates the default watchlist
     fake = FakeMarketData()
-    monkeypatch.setattr(worker, "get_market_data", lambda: fake)
+    monkeypatch.setattr(worker, "market_data_for", lambda db, uid: fake)
+    monkeypatch.setattr(worker, "connected_user_ids", lambda db: list(db.scalars(select(User.id))))
     worker.sync_watchlist_bars()
     with SessionLocal() as db:
         assert db.scalar(select(func.count(func.distinct(Bar.symbol)))) == 20
@@ -53,6 +56,7 @@ def test_trade_job_does_nothing_when_market_closed(monkeypatch) -> None:
     from app.modules.broker.fake import FakeBroker
 
     fake = FakeBroker()
-    monkeypatch.setattr(worker, "get_broker", lambda: fake)
+    monkeypatch.setattr(worker, "broker_for", lambda db, uid: fake)
+    monkeypatch.setattr(worker, "connected_user_ids", lambda db: [uuid.uuid4()])
     worker.trade()
     assert fake.placed == {}
