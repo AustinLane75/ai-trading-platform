@@ -1,6 +1,7 @@
 import { Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Backtest, BacktestSegment, BacktestSummary, BacktestTrade } from '../api/client'
 import { BacktestChart } from '../components/BacktestChart'
@@ -11,11 +12,13 @@ import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, inputClass, primaryButtonClass } from '../components/Panel'
 import { Table } from '../components/Table'
 import type { Column } from '../components/Table'
+import type { BacktestPreset } from '../features/coach'
 import { ReportCardPanel } from '../features/ReportCardPanel'
 import { useApi } from '../hooks/useApi'
 import { money, num, plTone, signedMoney, signedPct, tradingDay } from '../lib/format'
 
 const DEFAULT_RULES = 'default'
+const PRESET = 'preset'
 const isoDay = (d: Date) => d.toISOString().slice(0, 10)
 const yesterday = () => isoDay(new Date(Date.now() - 86_400_000))
 const pct = (ratio: number | null | undefined) =>
@@ -24,7 +27,11 @@ const pct = (ratio: number | null | undefined) =>
 export function BacktestingPage() {
   const strategies = useApi(() => api.strategies())
   const runs = useApi(() => api.backtests())
-  const [strategyId, setStrategyId] = useState(DEFAULT_RULES)
+  // The weekly coach links here with something to test already filled in.
+  const preset = useLocation().state as BacktestPreset | null
+  const [strategyId, setStrategyId] = useState(
+    preset?.config ? PRESET : (preset?.strategyId ?? DEFAULT_RULES),
+  )
   const [start, setStart] = useState('2020-01-01')
   const [end, setEnd] = useState(yesterday)
   const [cash, setCash] = useState(100_000)
@@ -40,7 +47,11 @@ export function BacktestingPage() {
     setError(null)
     try {
       const run = await api.runBacktest({
-        ...(strategyId === DEFAULT_RULES ? { config: {} } : { strategy_id: strategyId }),
+        ...(strategyId === DEFAULT_RULES
+          ? { config: {} }
+          : strategyId === PRESET
+            ? { config: preset?.config, name: preset?.name }
+            : { strategy_id: strategyId }),
         start,
         end,
         initial_cash: cash,
@@ -131,6 +142,7 @@ export function BacktestingPage() {
                 onChange={(e) => setStrategyId(e.target.value)}
                 className={`${inputClass} w-56`}
               >
+                {preset?.config && <option value={PRESET}>{preset.name}</option>}
                 <option value={DEFAULT_RULES}>Trend pullback (default rules)</option>
                 {strategies.data?.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -221,6 +233,13 @@ export function BacktestingPage() {
                   : 'Uses your watchlist symbols and your risk limits from Settings.'}
               </span>
             </div>
+            {strategyId === PRESET && (
+              <p className="text-ink-muted md:col-span-2">
+                The coach&rsquo;s test: <span className="text-ink">{preset?.name}</span>. Run it,
+                then compare its grade with your strategy&rsquo;s own backtest over the same dates.
+                Your strategy keeps its current rules.
+              </p>
+            )}
             {error && <p className="text-loss md:col-span-2">{error}</p>}
           </form>
         </Panel>

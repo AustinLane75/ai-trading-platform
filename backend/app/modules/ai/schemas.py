@@ -7,6 +7,7 @@ so the AI can never produce settings the rest of the app would reject.
 
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -120,5 +121,84 @@ class BriefingOut(BaseModel):
     account: list[str]
     activity: list[str]
     news: list[BriefingNews]
+    model: str
+    created_at: datetime
+
+
+# The settings the coach may suggest testing. Risk per trade and max positions are
+# left out: a coach should not nudge anyone toward bigger bets.
+CoachSetting = Literal[
+    "sma_fast",
+    "sma_slow",
+    "rsi_period",
+    "rsi_entry_max",
+    "require_macd_rising",
+    "min_down_days",
+    "rsi_exit",
+    "exit_below_sma_fast",
+    "exit_below_sma_slow",
+    "max_holding_days",
+    "stop_atr_multiple",
+]
+
+
+class AICoachExperiment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    strategy_number: int = Field(description="'number' of the strategy to test this on")
+    setting: CoachSetting
+    value: float = Field(description="The value to try. For on/off settings, 1 is on, 0 is off")
+    title: str = Field(description="The suggestion as one short sentence starting with a verb")
+    why: str = Field(description="One or two sentences on what the test would teach the user")
+
+
+class AICoachReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    headline: str = Field(description="One sentence summing up the week")
+    recap: list[str] = Field(description="Two to four points on what the strategies did")
+    lesson_title: str = Field(description="The lesson in at most eight words")
+    lesson: str = Field(description="Two to four sentences teaching one idea from this week")
+    experiment: AICoachExperiment | None = Field(
+        description="One backtest to try, or null if nothing is worth testing"
+    )
+
+
+class CoachStats(BaseModel):
+    """The week in numbers. Worked out by our own code, never by the AI."""
+
+    account_change: float | None  # fractions, 0.01 = 1%
+    benchmark_change: float | None
+    bought: int
+    completed: int
+    winners: int
+    realized_pl: float
+    blocked: int
+
+
+class CoachSuggestion(BaseModel):
+    kind: Literal["experiment", "create_strategy", "run_backtest", "keep_going"]
+    title: str
+    why: str
+    # Only for experiments: which strategy, the one changed setting, and the full
+    # rules to backtest. Nothing here is applied to the strategy.
+    strategy_id: uuid.UUID | None = None
+    strategy_name: str | None = None
+    setting: CoachSetting | None = None
+    setting_label: str | None = None
+    current: float | bool | None = None
+    proposed: float | bool | None = None
+    config: StrategyConfig | None = None
+
+
+class CoachReviewOut(BaseModel):
+    period_start: date
+    period_end: date
+    headline: str
+    stats: CoachStats
+    recap: list[str]
+    lesson_title: str
+    lesson: str
+    suggestion: CoachSuggestion
     model: str
     created_at: datetime

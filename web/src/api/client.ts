@@ -226,6 +226,7 @@ export interface KillSwitchResult {
 export interface BacktestRequest {
   strategy_id?: string
   config?: Partial<StrategyConfig>
+  name?: string
   start: string
   end: string
   initial_cash: number
@@ -406,6 +407,38 @@ export interface Briefing {
   created_at: string
 }
 
+export interface CoachReview {
+  period_start: string
+  period_end: string
+  headline: string
+  stats: {
+    account_change: number | null
+    benchmark_change: number | null
+    bought: number
+    completed: number
+    winners: number
+    realized_pl: number
+    blocked: number
+  }
+  recap: string[]
+  lesson_title: string
+  lesson: string
+  suggestion: {
+    kind: 'experiment' | 'create_strategy' | 'run_backtest' | 'keep_going'
+    title: string
+    why: string
+    strategy_id: string | null
+    strategy_name: string | null
+    setting: keyof StrategyConfig | null
+    setting_label: string | null
+    current: number | boolean | null
+    proposed: number | boolean | null
+    config: StrategyConfig | null
+  }
+  model: string
+  created_at: string
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string
@@ -564,6 +597,8 @@ export const api = {
     request<Explanation>(`/ai/explain/decisions/${id}`, { method: 'POST' }),
   latestBriefing: () => request<Briefing | null>('/ai/briefings/latest'),
   writeBriefing: () => request<Briefing>('/ai/briefings', { method: 'POST' }),
+  latestCoachReview: () => request<CoachReview | null>('/ai/coach/latest'),
+  writeCoachReview: () => request<CoachReview>('/ai/coach', { method: 'POST' }),
   news: (symbol?: string, limit = 40) =>
     request<NewsArticle[]>(
       `/news?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ''}`,

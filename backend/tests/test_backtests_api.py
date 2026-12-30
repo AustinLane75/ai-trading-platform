@@ -83,3 +83,10 @@ def test_users_only_see_their_own_runs(client: TestClient, auth: dict) -> None:
     assert client.delete(f"{URL}/{run['id']}", headers=them).status_code == 404
     assert client.delete(f"{URL}/{run['id']}", headers=auth).status_code == 204
     assert client.get(URL, headers=auth).json() == []
+
+
+def test_unsaved_rules_can_be_named(client: TestClient, auth: dict) -> None:
+    client.get("/api/v1/watchlists", headers=auth)
+    rules = {"rsi_entry_max": 35}
+    named = client.post(URL, json=body(config=rules, name="Mine: RSI 35"), headers=auth).json()
+    assert (named["name"], named["strategy_id"]) == ("Mine: RSI 35", None)

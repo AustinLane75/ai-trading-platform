@@ -53,6 +53,9 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 34 | Grades cap at C with fewer than 10 trades or when SPY buy-and-hold did better | A grade should never flatter a result that could be luck or that simply holding the market beat |
 | 35 | "Is it still working?" compares live paper trades with the newest backtest of the same rules using z-scores (more than 1 below normal = Watch, more than 2 = Off track) and needs at least 5 completed trades | Catches a broken strategy early without crying wolf after two bad trades |
 | 36 | Readiness for real money is a checklist, not a gate | Austin's call: users may move to real money whenever they choose; the checklist is guidance |
+| 37 | The weekly coach's numbers come from our code; the AI only writes the words and may propose one changed setting, which `StrategyConfig` validates. Unusable ideas are replaced by a fixed next step | The numbers can't be made up, and every suggestion is something the user can actually backtest |
+| 38 | The coach may not suggest changing risk per trade or max positions, and its tests run as unsaved rules, not as the strategy's own backtest | No nudging toward bigger bets, and an experiment never becomes the baseline for "Is it still working?" |
+| 39 | An hourly job asks "is last Sunday's review still missing?" instead of a Sunday-only job; after any attempt it waits 20 hours | The worker runs on a home computer that may be asleep on Sunday, and a failing request can't repeat every hour |
 
 ## Known limits (Phase 3)
 
@@ -84,3 +87,9 @@ Each phase ships as a pull request with tests and only starts after the previous
 - Alpaca's news API is free today but was launched as a beta; Alpaca says it will give notice before any pricing change.
 - Headlines and summaries only, no full articles. The briefing can only be as good as those summaries.
 - The briefing reads the one shared Alpaca account, like the rest of the app.
+
+## Known limits (weekly coach)
+
+- Trade gains are share price differences only. Positions sold with the kill switch have no recorded sale price, so they are left out of the week's trade numbers.
+- The account's weekly change uses Alpaca's daily history, whose time stamps are not documented precisely; the code handles the plausible cases, but it has not been checked against a live account.
+- Testing many ideas on the same history will eventually find one that looks good by luck. The out-of-sample period and paper trading are the guard against that.

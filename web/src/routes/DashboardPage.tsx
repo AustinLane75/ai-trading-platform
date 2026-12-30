@@ -8,6 +8,7 @@ import { KeyValues, PageHeader, Panel, linkClass } from '../components/Panel'
 import { Segmented } from '../components/Segmented'
 import { Table } from '../components/Table'
 import { BriefingPanel } from '../features/BriefingPanel'
+import { CoachPanel } from '../features/CoachPanel'
 import { HeadlinesPanel } from '../features/HeadlinesPanel'
 import { orderColumns, positionColumns } from '../features/tables'
 import { useApi } from '../hooks/useApi'
@@ -95,6 +96,8 @@ export function DashboardPage() {
         <BriefingPanel className="lg:col-span-2" />
         <HeadlinesPanel />
       </div>
+
+      <CoachPanel />
 
       <Panel
         title={`Positions${positions.data ? ` (${positions.data.length})` : ''}`}
