@@ -71,6 +71,12 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - The site owner sees the signups, what each person is interested in, and a CSV download at the bottom of Settings. The owner is the first account created, or the emails in `OWNER_EMAILS`.
 - Nothing is emailed yet. To contact people, download the CSV. Sending launch emails would need an email service, and we'll check with you before adding one.
 
+**Launch polish**
+- Privacy policy and terms pages (plain-English drafts; have them reviewed before launch), linked from a footer with the copyright year. Set `CONTACT_EMAIL` in `.env` to show a contact address.
+- A real 404 page, a title for every page, a search description, a link-preview image (`og-image.png`) and a favicon set (SVG, ICO, Apple touch icon, app icons). `robots.txt` lets search engines see only the public pages.
+- A getting-started checklist on the Dashboard for new users: connect Alpaca, build a strategy, backtest it, switch it on. It ticks itself off and can be hidden.
+- Works on phones: a menu button replaces the top navigation on small screens, every page fits a 390 px wide screen without sideways scrolling, and the front page has a pinned signup button.
+
 **Interface**
 - Plain-English labels, a one-line description on each section, and an (i) next to every trading term (RSI, moving averages, momentum, ATR, P&L, buying power, drawdown, Sharpe...) that explains it on hover, keyboard focus or tap
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers

@@ -30,7 +30,7 @@ describe('app shell', () => {
     expect(
       await screen.findByRole('heading', { name: /Trading strategies you can actually trust/ }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
   })
 
   it('sends signed-out visitors on other pages to the sign-in page', async () => {

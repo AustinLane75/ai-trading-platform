@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { PaperBadge } from '../components/PaperBadge'
+import { Logo } from '../components/PublicChrome'
+import { useTitle } from '../lib/useTitle'
 import { inputClass, linkClass, primaryButtonClass } from '../components/Panel'
 
 const MIN_PASSWORD = 12
@@ -15,6 +17,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const isRegister = mode === 'register'
+  useTitle(isRegister ? 'Create account' : 'Sign in')
 
   if (user) return <Navigate to="/" replace />
 
@@ -38,9 +41,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="flex min-h-full flex-col">
       <header className="flex h-11 items-center gap-3 border-b border-line bg-panel-2 px-4">
-        <Link to="/welcome" className="text-[14px] font-semibold tracking-tight">
-          AI Trading
-        </Link>
+        <Logo />
         <PaperBadge />
       </header>
       <div className="flex flex-1 items-start justify-center px-4 pt-[12vh]">
