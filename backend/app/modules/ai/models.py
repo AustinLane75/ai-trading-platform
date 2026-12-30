@@ -18,7 +18,9 @@ class AIRequest(TimestampMixin, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    kind: Mapped[str] = mapped_column(String(32))  # strategy_draft | explain_decision | briefing
+    kind: Mapped[str] = mapped_column(
+        String(32)
+    )  # strategy_draft | explain_decision | briefing | coach
     model: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(16))  # ok | error
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)
@@ -37,5 +39,21 @@ class Briefing(TimestampMixin, Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     day: Mapped[date] = mapped_column(Date)
+    content: Mapped[dict] = mapped_column(JSONB)
+    model: Mapped[str] = mapped_column(String(64))
+
+
+class CoachReview(TimestampMixin, Base):
+    """The weekly coach's review for one user, covering the seven days up to and
+    including `period_end`. Writing it again for the same end date replaces it."""
+
+    __tablename__ = "coach_reviews"
+    __table_args__ = (UniqueConstraint("user_id", "period_end"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    period_end: Mapped[date] = mapped_column(Date)
     content: Mapped[dict] = mapped_column(JSONB)
     model: Mapped[str] = mapped_column(String(64))

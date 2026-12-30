@@ -7,11 +7,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import CurrentUser, DbSession, OptionalBroker, OptionalNews
-from app.modules.ai import briefing, service
+from app.modules.ai import briefing, coach, service
 from app.modules.ai.client import AIClient, get_ai_client
 from app.modules.ai.schemas import (
     AIStatus,
     BriefingOut,
+    CoachReviewOut,
     DraftRequest,
     Explanation,
     StrategyDraft,
@@ -67,5 +68,22 @@ def write_briefing(
     """Write today's briefing now (one AI request), replacing any earlier one today."""
     try:
         return briefing.generate(db, ai, broker, news, user.id)
+    except service.DailyLimitError:
+        raise LIMIT from None
+
+
+@router.get("/ai/coach/latest", response_model=CoachReviewOut | None)
+def latest_coach_review(user: CurrentUser, db: DbSession) -> CoachReviewOut | None:
+    """The most recent weekly review, or null if none has been written yet. Free."""
+    return coach.latest(db, user.id)
+
+
+@router.post("/ai/coach", response_model=CoachReviewOut)
+def write_coach_review(
+    user: CurrentUser, db: DbSession, ai: AI, broker: OptionalBroker
+) -> CoachReviewOut:
+    """Review the last seven days now (one AI request). Changes no strategy."""
+    try:
+        return coach.generate(db, ai, broker, user.id)
     except service.DailyLimitError:
         raise LIMIT from None

@@ -59,6 +59,12 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - "Is it still working?" compares each strategy's paper trades with its backtest (average trade, win rate, how often it trades) and flags Watch or Off track when results fall well outside what the backtest says is normal. The daily briefing mentions any strategy that needs attention
 - "Ready for real money?" is an optional checklist (grade C or better, 30 days and 20 trades on paper, results matching the backtest). It is a guide, never a gate
 
+**Weekly AI coach**
+- A review on the Dashboard every Sunday at 5 PM ET: what your strategies did that week, one lesson, and one idea to test. "Review last 7 days" writes one on demand. If the computer was off on Sunday, it is written the next time the worker runs
+- The week's numbers (your account vs SPY, trades, gain or loss, blocked orders) are worked out by the code, not the AI
+- The idea is always one changed setting on one strategy, checked by the same rules as a hand-made strategy. "Test it in Backtesting" opens it ready to run. The coach never places trades, changes a strategy, or suggests bigger bets
+- Cost: one AI request per review, about 1 to 3 cents, so roughly 5 to 15 cents a month
+
 **Interface**
 - Plain-English labels, a one-line description on each section, and an (i) next to every trading term (RSI, moving averages, momentum, ATR, P&L, buying power, drawdown, Sharpe...) that explains it on hover, keyboard focus or tap
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
@@ -71,7 +77,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 | ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
 | ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | ![Backtest report card, dark theme](docs/screenshots/report-card-dark.png) |
-| ![Strategy track record, light theme](docs/screenshots/track-record-light.png) | |
+| ![Strategy track record, light theme](docs/screenshots/track-record-light.png) | ![Weekly coach, light theme](docs/screenshots/coach-light.png) |
 
 _Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._
 

@@ -14,6 +14,9 @@ class BacktestRequest(BaseModel):
 
     strategy_id: uuid.UUID | None = Field(None, description="Use a saved strategy's current rules")
     config: StrategyConfig | None = Field(None, description="Or test rules that aren't saved")
+    name: str | None = Field(
+        None, min_length=1, max_length=120, description="Label for a run of unsaved rules"
+    )
     start: date = Field(description="First trading day")
     end: date = Field(description="Last trading day")
     initial_cash: float = Field(100_000, ge=1_000, le=10_000_000)

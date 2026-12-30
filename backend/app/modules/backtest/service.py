@@ -120,7 +120,9 @@ def run(
     else:
         assert req.config is not None  # noqa: S101 - validated
         config = req.config
-        name = "Trend pullback (default rules)" if config == StrategyConfig() else "Unsaved rules"
+        name = req.name or (
+            "Trend pullback (default rules)" if config == StrategyConfig() else "Unsaved rules"
+        )
 
     symbols = user_symbols(db, user_id)
     ensure_history(db, client, sorted(set(symbols) | {BENCHMARK}), req.start)

@@ -1,7 +1,8 @@
 """Background worker: runs scheduled jobs. Start with `python -m app.worker`.
 
 The API process never trades. Only this worker places orders, and only after
-the risk engine approves them. Times are New York time, weekdays only.
+the risk engine approves them. Times are New York time, weekdays only
+unless noted.
 
   4:30 PM  after_close: download today's final daily bars, then run every
            strategy on them and store pending decisions. No orders.
@@ -10,9 +11,14 @@ the risk engine approves them. Times are New York time, weekdays only.
            reconcile order status, send pending decisions through the risk
            engine to Alpaca, then reconcile again.
   every 30 min, 7 AM - 6 PM  news: fetch headlines for watchlist symbols.
+
+Every hour, every day  coach: write the weekly review once it is due (Sunday 5 PM).
+           Checking hourly means a computer that was asleep on Sunday catches up.
 """
 
 import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -21,7 +27,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
-from app.modules.ai import briefing
+from app.modules.ai import briefing, coach
 from app.modules.ai.client import AIError, get_ai_client
 from app.modules.ai.service import DailyLimitError
 from app.modules.auth.models import User
@@ -104,6 +110,28 @@ def write_briefings() -> None:
     log.info("Briefings written")
 
 
+def write_coach_reviews() -> None:
+    """The weekly coach review, for each user whose review is due."""
+    if not get_settings().openai_configured:
+        return
+    ai = get_ai_client()
+    try:
+        broker = get_broker()
+    except Exception:  # BrokerNotConfiguredError
+        broker = None
+    with SessionLocal() as db:
+        for user_id in db.scalars(select(User.id)).all():
+            try:
+                period_end = coach.due(db, user_id)
+                if period_end is None:
+                    continue
+                coach.generate(db, ai, broker, user_id, period_end)
+                log.info("Weekly review written for user %s", user_id)
+            except Exception as exc:  # advice must never disturb the trading jobs
+                db.rollback()
+                log.error("Weekly review for user %s skipped: %r", user_id, exc)
+
+
 def after_close() -> None:
     sync_watchlist_bars()
     evaluate_strategies()
@@ -153,6 +181,15 @@ def build_scheduler() -> BlockingScheduler:
         sync_watchlist_news,
         CronTrigger(day_of_week="mon-fri", hour="7-17", minute="*/30", timezone=MARKET_TZ),
         id="news",
+        coalesce=True,
+        max_instances=1,
+    )
+    scheduler.add_job(
+        write_coach_reviews,
+        CronTrigger(minute=5, timezone=MARKET_TZ),
+        id="coach",
+        # Also check right away, in case the computer was off on Sunday.
+        next_run_time=datetime.now(ZoneInfo(MARKET_TZ)),
         coalesce=True,
         max_instances=1,
     )
