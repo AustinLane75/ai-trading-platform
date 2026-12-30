@@ -526,6 +526,21 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return (await response.json()) as T
 }
 
+export type WaitlistInterest = 'learning' | 'automating' | 'testing_ideas' | 'other'
+
+export interface WaitlistSignup {
+  email: string
+  interest: WaitlistInterest | null
+  created_at: string
+}
+
+export interface WaitlistSummary {
+  total: number
+  last_7_days: number
+  by_interest: Record<string, number>
+  signups: WaitlistSignup[]
+}
+
 export const api = {
   health: () => request<Health>('/health'),
   me: () => request<User>('/me'),
@@ -614,6 +629,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ engaged, close_positions: closePositions }),
     }),
+  joinWaitlist: (email: string, interest: WaitlistInterest | null, website = '') =>
+    request<{ ok: boolean; message: string }>('/waitlist', {
+      method: 'POST',
+      body: JSON.stringify({ email, interest, website }),
+    }),
+  waitlistAccess: () => request<{ owner: boolean }>('/waitlist/access'),
+  waitlist: () => request<WaitlistSummary>('/waitlist'),
   logout: (refreshToken: string) =>
     request<void>('/auth/logout', {
       method: 'POST',

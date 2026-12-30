@@ -16,6 +16,7 @@ from app.modules.market_data import models as _market_models  # noqa: F401
 from app.modules.news import models as _news_models  # noqa: F401
 from app.modules.risk import models as _risk_models  # noqa: F401
 from app.modules.strategies import models as _strategy_models  # noqa: F401
+from app.modules.waitlist import models as _waitlist_models  # noqa: F401
 from app.modules.watchlists import models as _watchlist_models  # noqa: F401
 
 config = context.config

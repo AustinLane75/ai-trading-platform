@@ -24,9 +24,18 @@ afterEach(() => {
 })
 
 describe('app shell', () => {
-  it('sends signed-out visitors to the sign-in page', async () => {
+  it('shows signed-out visitors the public front page', async () => {
     mockApi({})
     renderAt('/')
+    expect(
+      await screen.findByRole('heading', { name: /Trading strategies you can actually trust/ }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+  })
+
+  it('sends signed-out visitors on other pages to the sign-in page', async () => {
+    mockApi({})
+    renderAt('/portfolio')
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.getByText('Paper account')).toBeInTheDocument()
   })
