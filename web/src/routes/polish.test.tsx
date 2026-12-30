@@ -103,7 +103,7 @@ describe('getting started', () => {
   it('ticks off finished steps and points at the next one', async () => {
     tokens.set(pair)
     mockApi({
-      'GET /health': [200, { ...healthOk, broker: 'configured' }],
+      'GET /me/broker': [200, { connected: true, source: 'own' }],
       'GET /strategies': [200, [strategy]],
       'GET /backtests': [200, []],
     })
@@ -119,7 +119,7 @@ describe('getting started', () => {
   it('can be hidden for good', async () => {
     tokens.set(pair)
     mockApi({
-      'GET /health': [200, healthOk],
+      'GET /me/broker': [200, { connected: false, source: null }],
       'GET /strategies': [200, []],
       'GET /backtests': [200, []],
     })
@@ -136,7 +136,7 @@ describe('getting started', () => {
   it('disappears once everything is done', async () => {
     tokens.set(pair)
     const fetchMock = mockApi({
-      'GET /health': [200, { ...healthOk, broker: 'configured' }],
+      'GET /me/broker': [200, { connected: true, source: 'own' }],
       'GET /strategies': [200, [{ ...strategy, status: 'active' }]],
       'GET /backtests': [200, [{ id: 'b1' }]],
     })

@@ -11,6 +11,7 @@ from app.modules.ai import models as _ai_models  # noqa: F401
 from app.modules.audit import models as _audit_models  # noqa: F401
 from app.modules.auth import models as _auth_models  # noqa: F401 - registers tables
 from app.modules.backtest import models as _backtest_models  # noqa: F401
+from app.modules.broker import models as _broker_models  # noqa: F401
 from app.modules.execution import models as _execution_models  # noqa: F401
 from app.modules.market_data import models as _market_models  # noqa: F401
 from app.modules.news import models as _news_models  # noqa: F401

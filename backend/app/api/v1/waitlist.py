@@ -1,11 +1,10 @@
 """The public waitlist signup, and the owner's view of who signed up."""
 
 from fastapi import APIRouter, HTTPException, Request, status
-from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.config import get_settings
 from app.modules.auth.models import User
+from app.modules.auth.service import is_owner
 from app.modules.waitlist import service
 from app.modules.waitlist.schemas import SignupIn, SignupResult, WaitlistSummary
 
@@ -25,11 +24,7 @@ def sign_up(body: SignupIn, request: Request, db: DbSession) -> SignupResult:
 
 
 def _is_owner(db: DbSession, user: User) -> bool:
-    owners = {e.strip().lower() for e in get_settings().owner_emails.split(",") if e.strip()}
-    if owners:
-        return user.email.lower() in owners
-    first = db.scalar(select(User.id).order_by(User.created_at).limit(1))
-    return first == user.id
+    return is_owner(db, user)
 
 
 @router.get("/waitlist", response_model=WaitlistSummary)

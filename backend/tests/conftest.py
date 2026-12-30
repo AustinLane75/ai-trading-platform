@@ -30,17 +30,21 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.api.deps import get_optional_broker, get_optional_market_data  # noqa: E402
+from app.api.deps import (  # noqa: E402
+    get_broker,
+    get_market_data,
+    get_news_client,
+    get_optional_broker,
+    get_optional_market_data,
+    get_optional_news_client,
+)
 from app.core.db import SessionLocal, engine  # noqa: E402
 from app.core.ratelimit import reset_all  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.ai.client import get_ai_client  # noqa: E402
 from app.modules.ai.fake import FakeAI  # noqa: E402
-from app.modules.broker.client import get_broker  # noqa: E402
 from app.modules.broker.fake import FakeBroker  # noqa: E402
-from app.modules.market_data.client import get_market_data  # noqa: E402
 from app.modules.market_data.fake import FakeMarketData  # noqa: E402
-from app.modules.news.client import get_news_client, get_optional_news_client  # noqa: E402
 from app.modules.news.fake import FakeNews  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]

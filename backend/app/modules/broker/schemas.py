@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 class Account(BaseModel):
     environment: Literal["paper"] = "paper"
+    account_number: str = ""
     status: str
     currency: str
     equity: float

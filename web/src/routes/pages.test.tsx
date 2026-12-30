@@ -86,7 +86,7 @@ describe('DashboardPage', () => {
   it('explains how to connect Alpaca when keys are missing', async () => {
     mockApi({ 'GET /account': [503, { detail: 'not connected', code: 'broker_not_configured' }] })
     renderPage(<DashboardPage />)
-    expect(await screen.findByText('Connect your Alpaca paper account')).toBeInTheDocument()
+    expect(await screen.findByText('Connect your Alpaca practice account')).toBeInTheDocument()
   })
 })
 

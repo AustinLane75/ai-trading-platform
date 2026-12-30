@@ -18,17 +18,19 @@ interface Step {
 /** A four-step checklist for new users, shown on the Dashboard until it's done or dismissed. */
 export function GettingStarted() {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === '1')
-  const health = useApi(() => api.health())
+  const broker = useApi(() => api.brokerConnection())
   const strategies = useApi(() => api.strategies())
   const backtests = useApi(() => api.backtests())
 
-  if (dismissed || !health.data || !strategies.data || !backtests.data) return null
+  if (dismissed || !broker.data || !strategies.data || !backtests.data) return null
 
   const steps: Step[] = [
     {
       title: 'Connect your practice account',
-      body: 'Add your free Alpaca paper-trading keys to the .env file and restart. No real money is involved.',
-      done: health.data.broker === 'configured',
+      body: 'Connect your own free Alpaca paper-trading account. It takes about five minutes, and no real money is involved.',
+      done: broker.data.connected,
+      to: '/settings#alpaca',
+      action: 'Connect it in Settings',
     },
     {
       title: 'Build your first strategy',

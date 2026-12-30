@@ -6,7 +6,7 @@ Every setting has a safe local default except secrets, which must be provided.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     alpaca_secret_key: SecretStr | None = None
     # "iex" is the free feed. "sip" (all exchanges) needs the paid Algo Trader Plus plan.
     alpaca_data_feed: Literal["iex", "sip"] = "iex"
+    # Encrypts the Alpaca keys each user connects. Required in production; locally
+    # it may be empty and is then derived from JWT_SECRET. Changing it means every
+    # user has to reconnect their Alpaca account.
+    broker_keys_secret: SecretStr | None = None
 
     # OpenAI (paid per request). Leave empty to run without AI features.
     openai_api_key: SecretStr | None = None
@@ -59,6 +63,14 @@ class Settings(BaseSettings):
         if value.startswith("change-me"):
             raise ValueError("JWT_SECRET is still the placeholder; generate a real one")
         return value
+
+    @model_validator(mode="after")
+    def production_needs_own_broker_key(self) -> "Settings":
+        if self.environment == "production" and not (
+            self.broker_keys_secret and len(self.broker_keys_secret.get_secret_value()) >= 32
+        ):
+            raise ValueError("BROKER_KEYS_SECRET (32+ characters) is required in production")
+        return self
 
     @property
     def alpaca_configured(self) -> bool:

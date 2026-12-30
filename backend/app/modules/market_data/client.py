@@ -10,8 +10,7 @@ from alpaca.data.historical import StockHistoricalDataClient
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
 
-from app.core.config import get_settings
-from app.modules.broker.client import BrokerError, BrokerNotConfiguredError
+from app.modules.broker.client import BrokerError
 
 
 @dataclass(frozen=True)
@@ -71,19 +70,6 @@ class AlpacaMarketData:
         }
 
 
-@lru_cache
+@lru_cache(maxsize=512)
 def _alpaca_market_data(api_key: str, secret_key: str, feed: str) -> AlpacaMarketData:
     return AlpacaMarketData(api_key, secret_key, feed)
-
-
-def get_market_data() -> MarketDataClient:
-    """FastAPI dependency. Tests replace it with a fake."""
-    settings = get_settings()
-    if not settings.alpaca_configured:
-        raise BrokerNotConfiguredError
-    assert settings.alpaca_api_key and settings.alpaca_secret_key  # noqa: S101 - narrowed above
-    return _alpaca_market_data(
-        settings.alpaca_api_key.get_secret_value(),
-        settings.alpaca_secret_key.get_secret_value(),
-        settings.alpaca_data_feed,
-    )

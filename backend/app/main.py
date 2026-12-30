@@ -46,8 +46,8 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
-                "detail": "Alpaca is not connected. Add ALPACA_API_KEY and ALPACA_SECRET_KEY "
-                "to .env and restart.",
+                "detail": "Your Alpaca practice account isn't connected yet. "
+                "Connect it in Settings to see prices and trade.",
                 "code": "broker_not_configured",
             },
         )

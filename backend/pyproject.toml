@@ -18,6 +18,7 @@ dependencies = [
     "pandas>=2.2",
     "apscheduler>=3.10,<4",
     "openai>=2.0",
+    "cryptography>=43",
 ]
 
 [project.optional-dependencies]

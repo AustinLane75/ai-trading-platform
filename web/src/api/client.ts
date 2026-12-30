@@ -543,6 +543,18 @@ export interface WaitlistSummary {
   signups: WaitlistSignup[]
 }
 
+export interface BrokerConnection {
+  connected: boolean
+  /** "own": connected in Settings. "server": the site owner using the keys in .env. */
+  source: 'own' | 'server' | null
+  account_number: string | null
+  key_hint: string | null
+  verified_at: string | null
+}
+
+/** Fired after the Alpaca connection changes, so balances elsewhere reload. */
+export const BROKER_CHANGED = 'lanex:broker-changed'
+
 export const api = {
   health: () => request<Health>('/health'),
   me: () => request<User>('/me'),
@@ -564,6 +576,14 @@ export const api = {
   deleteAccount: (password: string) =>
     request<void>('/auth/delete-account', { method: 'POST', body: JSON.stringify({ password }) }),
   securityEvents: () => request<SecurityEvent[]>('/me/security-events'),
+  brokerConnection: () => request<BrokerConnection>('/me/broker'),
+  connectBroker: (apiKeyId: string, secretKey: string) =>
+    request<BrokerConnection>('/me/broker', {
+      method: 'PUT',
+      body: JSON.stringify({ api_key_id: apiKeyId, secret_key: secretKey }),
+    }),
+  disconnectBroker: () =>
+    request<{ paused_strategies: number }>('/me/broker', { method: 'DELETE' }),
   account: () => request<Account>('/account'),
   positions: () => request<Position[]>('/portfolio/positions'),
   equityHistory: (period: Period) =>

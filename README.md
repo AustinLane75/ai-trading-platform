@@ -113,10 +113,14 @@ Then open:
 
 ### Connect Alpaca paper trading (free)
 
+Every user trades in their own Alpaca paper account, so nobody shares a balance, positions or a kill switch.
+
 1. Create an account at [alpaca.markets](https://alpaca.markets) and open the **Paper Trading** dashboard (it starts with $100k of simulated money).
 2. Generate an API key and secret there.
-3. Put them in your `.env` as `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`, then run `make up` again.
-4. In the app, open **Market Scanner** and click **Sync prices** to download daily prices for your watchlist.
+3. In the app, open **Settings** and paste them into **Alpaca practice account**. LaneX checks them with Alpaca and stores them encrypted.
+4. Open **Market Scanner** and click **Sync prices** to download daily prices for your watchlist.
+
+As the site owner you can instead put your keys in `.env` as `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`; they're used only for your account. In production, set `BROKER_KEYS_SECRET` (see `.env.example`).
 
 The app only ever uses Alpaca's paper endpoint and the free IEX data feed. Paper fills are simulated: they ignore slippage, fees and market impact, so treat paper results as optimistic.
 
