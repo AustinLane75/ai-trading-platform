@@ -1,4 +1,4 @@
-# AI Trading Platform
+# LaneX
 
 A personal, **paper-trading-only** platform for building, backtesting and running stock and ETF strategies, with AI help to write the strategies and explain the decisions.
 
@@ -89,6 +89,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 | ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
 | ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | ![Backtest report card, dark theme](docs/screenshots/report-card-dark.png) |
+| ![Sign in, light theme](docs/screenshots/signin-lanex.png) | ![Sign in, dark theme](docs/screenshots/signin-lanex-dark.png) |
 | ![Front page, light theme](docs/screenshots/landing-light.png) | ![Front page, dark theme](docs/screenshots/landing-dark.png) |
 | ![Strategy track record, light theme](docs/screenshots/track-record-light.png) | ![Weekly coach, light theme](docs/screenshots/coach-light.png) |
 

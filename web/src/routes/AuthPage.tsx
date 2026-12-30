@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { PaperBadge } from '../components/PaperBadge'
-import { Logo } from '../components/PublicChrome'
+import { BrandLockup, Logo } from '../components/Brand'
 import { useTitle } from '../lib/useTitle'
 import { inputClass, linkClass, primaryButtonClass } from '../components/Panel'
 
@@ -44,7 +44,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <Logo />
         <PaperBadge />
       </header>
-      <div className="flex flex-1 items-start justify-center px-4 pt-[12vh]">
+      <div className="flex flex-1 flex-col items-center px-4 pt-[9vh]">
+        <div className="mb-7">
+          <BrandLockup />
+        </div>
         <form onSubmit={onSubmit} className="w-full max-w-[360px] border border-line bg-panel">
           <h1 className="border-b border-line bg-panel-2 px-4 py-2.5 text-[15px] font-semibold">
             {isRegister ? 'Create your account' : 'Sign in'}

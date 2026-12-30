@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Logo } from './Brand'
 import { linkClass } from './Panel'
 import { PaperBadge } from './PaperBadge'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -7,18 +8,6 @@ import { ThemeSwitch } from './ThemeSwitch'
 import { CONTACT_EMAIL as CONTACT, SITE_NAME } from '../lib/site'
 
 const YEAR = new Date().getFullYear()
-
-export function Logo() {
-  return (
-    <Link
-      to="/"
-      className="inline-flex items-center gap-2 text-[14px] font-semibold tracking-tight"
-    >
-      <img src="/favicon.svg" alt="" width={18} height={18} />
-      AI Trading
-    </Link>
-  )
-}
 
 export function PublicHeader() {
   return (
