@@ -58,7 +58,8 @@ describe('app shell', () => {
     }
     expect(screen.getByText('Paper account')).toBeInTheDocument()
     expect(await screen.findByText('API online')).toBeInTheDocument()
-    expect(tokens.refreshToken()).toBe('r')
+    expect(tokens.hasAccessToken()).toBe(true)
+    expect(localStorage.length).toBe(0) // nothing sensitive stored in the browser
   })
 
   it('shows the API error message when sign-in fails', async () => {
@@ -82,9 +83,8 @@ describe('app shell', () => {
     expect(fetchMock).not.toHaveBeenCalledWith('/api/v1/auth/register', expect.anything())
   })
 
-  it('resumes a session from a stored refresh token', async () => {
-    localStorage.setItem('atp.refresh_token', 'old')
-    mockApi({
+  it('resumes a session from the sign-in cookie', async () => {
+    const fetchMock = mockApi({
       'POST /auth/refresh': [200, pair],
       'GET /me': [200, user],
       'GET /health': [200, healthOk],
@@ -92,5 +92,15 @@ describe('app shell', () => {
     renderAt('/portfolio')
     expect(await screen.findByRole('heading', { name: 'Portfolio' })).toBeInTheDocument()
     expect(screen.getByText(user.email)).toBeInTheDocument()
+    const refresh = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/auth/refresh'))
+    expect(new Headers(refresh?.[1]?.headers).get('X-CSRF-Protection')).toBe('1')
+  })
+
+  it('clears a refresh token left in storage by older versions', async () => {
+    localStorage.setItem('atp.refresh_token', 'old')
+    mockApi({})
+    renderAt('/portfolio')
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(localStorage.getItem('atp.refresh_token')).toBeNull()
   })
 })

@@ -58,6 +58,9 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 39 | An hourly job asks "is last Sunday's review still missing?" instead of a Sunday-only job; after any attempt it waits 20 hours | The worker runs on a home computer that may be asleep on Sunday, and a failing request can't repeat every hour |
 | 40 | The waitlist lives in our own database with free spam guards (honeypot field, per-address hourly limit, identical reply for new and repeat emails); no email service yet | No subscription while we test demand, and the form can't be used to find out who signed up |
 | 41 | Only the owner (first account, or `OWNER_EMAILS`) can list signups | Emails are personal data; other accounts must never see them |
+| 42 | Refresh token in an httpOnly SameSite=Strict cookie scoped to `/api/v1/auth`, plus a required custom header on refresh/logout instead of a CSRF token | Page scripts can't steal the long-lived token, and the custom header blocks cross-site requests. It's OWASP's recommended defense for APIs that don't render forms, and it needs no token store |
+| 43 | Per-account lockout stored in the database; per-address and unknown-email limits in memory | Lockouts survive restarts. Unknown emails lock the same way as real ones, so the lockout can't reveal who has an account |
+| 44 | Security events (sign-ins, failures, lockouts, password changes, token reuse) stored per user and shown in Settings, and deleted with the account | Users can spot someone else trying to get in, and nothing outlives the account |
 
 ## Known limits (Phase 3)
 

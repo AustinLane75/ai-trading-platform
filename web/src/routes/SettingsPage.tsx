@@ -5,6 +5,11 @@ import type { RiskLimits, RiskSettings } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, buttonClass, primaryButtonClass } from '../components/Panel'
+import {
+  ChangePasswordPanel,
+  DeleteAccountPanel,
+  SignInActivityPanel,
+} from '../features/AccountPanels'
 import { WaitlistPanel } from '../features/WaitlistPanel'
 import { useApi } from '../hooks/useApi'
 
@@ -67,7 +72,7 @@ export function SettingsPage() {
     <div className="mx-auto max-w-[1000px] space-y-3">
       <PageHeader
         title="Settings"
-        subtitle="Safety limits for the whole account. Strategies and the AI can't change them."
+        subtitle="Safety limits, sign-in and your account. Strategies and the AI can't change these."
       />
       {message && (
         <p role="status" className={message.tone === 'ok' ? 'text-ink-muted' : 'text-loss'}>
@@ -99,6 +104,14 @@ export function SettingsPage() {
           />
         </div>
       )}
+      <h2 className="pt-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+        Your account
+      </h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ChangePasswordPanel />
+        <DeleteAccountPanel />
+      </div>
+      <SignInActivityPanel />
       <WaitlistPanel />
     </div>
   )

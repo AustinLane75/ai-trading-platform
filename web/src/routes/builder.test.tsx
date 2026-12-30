@@ -34,7 +34,7 @@ const draft = {
 const status = { configured: true, model: 'gpt-6.2-sol', used_today: 3, daily_limit: 50 }
 const render_ = (page: React.ReactNode) => render(<MemoryRouter>{page}</MemoryRouter>)
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

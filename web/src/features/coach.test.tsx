@@ -51,7 +51,7 @@ const show = () =>
     </MemoryRouter>,
   )
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

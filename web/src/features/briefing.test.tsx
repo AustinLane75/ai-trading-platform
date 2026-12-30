@@ -33,7 +33,7 @@ const article = {
   published_at: '2026-12-02T18:00:00Z',
 }
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

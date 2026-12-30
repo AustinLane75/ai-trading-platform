@@ -10,6 +10,7 @@ from app import __version__
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core.middleware import MaxBodySize, SecurityHeaders
 from app.modules.ai.client import AIError, AINotConfiguredError
 from app.modules.broker.client import BrokerError, BrokerNotConfiguredError
 
@@ -20,11 +21,14 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
 
+    production = settings.environment == "production"
+    # The interactive API docs list every endpoint; handy locally, not for the public.
     app = FastAPI(
         title=settings.app_name,
         version=__version__,
-        docs_url="/docs",
-        openapi_url="/api/v1/openapi.json",
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/api/v1/openapi.json",
     )
     app.add_middleware(
         CORSMiddleware,
@@ -33,6 +37,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.add_middleware(MaxBodySize, limit=settings.max_request_bytes)
+    app.add_middleware(SecurityHeaders, production=production)
     app.include_router(api_router)
 
     @app.exception_handler(BrokerNotConfiguredError)

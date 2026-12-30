@@ -9,11 +9,6 @@ from app.modules.waitlist.models import WaitlistSignup
 URL = "/api/v1/waitlist"
 
 
-@pytest.fixture(autouse=True)
-def _fresh_limits() -> None:
-    service.reset_rate_limits()
-
-
 def count() -> int:
     with SessionLocal() as db:
         return db.scalar(select(func.count()).select_from(WaitlistSignup)) or 0

@@ -8,7 +8,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
-  // On first load, try to resume a session from the stored refresh token.
+  // On first load, try to resume a session from the sign-in cookie.
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
-    tokens.setPair(await api.login(email, password))
+    tokens.set(await api.login(email, password))
     setUser(await api.me())
   }, [])
 
@@ -42,15 +42,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const logout = useCallback(async () => {
-    const refreshToken = tokens.refreshToken()
+    await api.logout().catch(() => undefined)
     tokens.clear()
     setUser(null)
-    if (refreshToken) await api.logout(refreshToken).catch(() => undefined)
+  }, [])
+
+  // After the account is deleted: the API has already cleared the cookie.
+  const forget = useCallback(() => {
+    tokens.clear()
+    setUser(null)
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, logout, forget }),
+    [user, loading, login, register, logout, forget],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

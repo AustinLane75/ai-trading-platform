@@ -59,7 +59,7 @@ function renderPage(page: React.ReactNode) {
   return render(<MemoryRouter>{page}</MemoryRouter>)
 }
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()
