@@ -40,7 +40,7 @@ describe('public pages', () => {
       await screen.findByRole('heading', { name: 'This page doesn’t exist' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
-    expect(document.title).toBe('Page not found · AI Trading')
+    expect(document.title).toBe('Page not found · LaneX')
   })
 
   it('has privacy and terms pages linked from the footer', async () => {
@@ -50,7 +50,7 @@ describe('public pages', () => {
     expect(screen.getByText(/don’t sell or rent your information/)).toBeInTheDocument()
     const footer = screen.getByRole('navigation', { name: 'Footer' })
     expect(within(footer).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
-    expect(screen.getByText(`© ${new Date().getFullYear()} AI Trading`)).toBeInTheDocument()
+    expect(screen.getByText(`© ${new Date().getFullYear()} LaneX`)).toBeInTheDocument()
 
     await userEvent.setup().click(within(footer).getByRole('link', { name: 'Terms' }))
     expect(await screen.findByRole('heading', { name: 'Terms of use' })).toBeInTheDocument()
@@ -61,7 +61,7 @@ describe('public pages', () => {
     mockApi({})
     renderAt('/login')
     await screen.findByRole('heading', { name: 'Sign in' })
-    expect(document.title).toBe('Sign in · AI Trading')
+    expect(document.title).toBe('Sign in · LaneX')
   })
 })
 
@@ -70,7 +70,7 @@ describe('app shell', () => {
     signedIn()
     renderAt('/portfolio')
     await screen.findByRole('heading', { name: 'Portfolio' })
-    expect(document.title).toBe('Portfolio · AI Trading')
+    expect(document.title).toBe('Portfolio · LaneX')
 
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: 'Open menu' }))
@@ -78,14 +78,14 @@ describe('app shell', () => {
     await u.click(within(menu).getByRole('link', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Menu' })).not.toBeInTheDocument()
-    expect(document.title).toBe('Settings · AI Trading')
+    expect(document.title).toBe('Settings · LaneX')
   })
 
   it('makes the logo a link home', async () => {
     signedIn()
     renderAt('/portfolio')
     await screen.findByRole('heading', { name: 'Portfolio' })
-    expect(screen.getByRole('link', { name: 'AI Trading' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'LaneX' })).toHaveAttribute('href', '/')
   })
 })
 

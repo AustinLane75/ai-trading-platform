@@ -1,8 +1,9 @@
 import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { AccountStrip } from '../components/AccountStrip'
+import { Logo } from '../components/Brand'
 import { PaperBadge } from '../components/PaperBadge'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { useTitle } from '../lib/useTitle'
@@ -33,13 +34,7 @@ export function AppLayout() {
     <div className="flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-stretch border-b border-line bg-panel-2 px-3 sm:px-4">
         <div className="flex items-center gap-3 pr-4 xl:pr-6">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-[14px] font-semibold tracking-tight"
-          >
-            <img src="/favicon.svg" alt="" width={18} height={18} />
-            AI Trading
-          </Link>
+          <Logo />
           <PaperBadge />
         </div>
         <nav className="hidden items-stretch overflow-x-auto lg:flex" aria-label="Main">
