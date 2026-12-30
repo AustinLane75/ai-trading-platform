@@ -36,6 +36,9 @@ export function PublicFooter() {
           <Link className="hover:text-ink" to="/welcome">
             Home
           </Link>
+          <Link className="hover:text-ink" to="/help">
+            Help
+          </Link>
           <Link className="hover:text-ink" to="/privacy">
             Privacy
           </Link>

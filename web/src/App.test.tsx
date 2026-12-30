@@ -28,7 +28,7 @@ describe('app shell', () => {
     mockApi({})
     renderAt('/')
     expect(
-      await screen.findByRole('heading', { name: /Trading strategies you can actually trust/ }),
+      await screen.findByRole('heading', { name: /Find out if your trading idea actually works/ }),
     ).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
   })

@@ -56,7 +56,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: 'See if it would have worked',
-    body: 'We test it on years of real prices against the S&P 500, then grade it. Most ideas don’t make the cut, and we tell you so.',
+    body: 'We test it on years of real prices against the S&P 500, then grade it. If an idea doesn’t hold up, we tell you so.',
   },
   {
     title: 'Run it and keep watch',
@@ -98,7 +98,7 @@ export function LandingPage() {
                 Early access waitlist
               </p>
               <h1 className="text-[34px] font-semibold leading-[1.1] tracking-tight md:text-[44px]">
-                Trading strategies you can actually trust.
+                Find out if your trading idea actually works.
               </h1>
               <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-ink-muted">
                 Describe an idea in plain English. We test it honestly against the S&amp;P 500,
@@ -326,7 +326,9 @@ function SampleReportCard() {
         <GradeBadge grade="B" size="lg" />
         <div>
           <p className="text-[15px] font-semibold">Big tech dip buyer</p>
-          <p className="text-ink-muted">Buys after 3 down days, sells on a 6% gain or 4% loss</p>
+          <p className="text-ink-muted">
+            Buys dips after 3 down days in an uptrend, sells on strength or after 20 days
+          </p>
         </div>
       </div>
       <dl className="divide-y divide-line">
@@ -340,7 +342,7 @@ function SampleReportCard() {
       <figcaption className="border-t border-line bg-panel-2 px-4 py-3">
         <span className="font-semibold text-gain">On track:</span>{' '}
         <span className="text-ink-muted">
-          Live results over the last 3 weeks match what the test predicted.
+          Paper trading results over the last 3 weeks match what the test predicted.
         </span>
       </figcaption>
     </figure>
