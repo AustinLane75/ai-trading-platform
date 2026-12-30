@@ -1,12 +1,13 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { AppLayout } from './layouts/AppLayout'
 import { AuthPage } from './routes/AuthPage'
 import { BacktestingPage } from './routes/BacktestingPage'
 import { DashboardPage } from './routes/DashboardPage'
 import { LandingPage } from './routes/LandingPage'
+import { PrivacyPage, TermsPage } from './routes/LegalPages'
+import { NotFoundPage } from './routes/NotFoundPage'
 import { NAV_ITEMS } from './routes/nav'
-import { PlaceholderPage } from './routes/PlaceholderPage'
 import { PortfolioPage } from './routes/PortfolioPage'
 import { RequireAuth } from './routes/RequireAuth'
 import { ScannerPage } from './routes/ScannerPage'
@@ -15,7 +16,7 @@ import { StrategiesPage } from './routes/StrategiesPage'
 import { StrategyBuilderPage } from './routes/StrategyBuilderPage'
 import { TradeHistoryPage } from './routes/TradeHistoryPage'
 
-// Pages that are built so far; the rest show a placeholder until their phase.
+// The page for each navigation item.
 const PAGES: Record<string, () => React.JSX.Element> = {
   '/': DashboardPage,
   '/scanner': ScannerPage,
@@ -33,21 +34,17 @@ export function AppRoutes() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/welcome" element={<LandingPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           {NAV_ITEMS.map((item) => {
             const Page = PAGES[item.path]
-            return (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={Page ? <Page /> : <PlaceholderPage item={item} />}
-              />
-            )
+            return <Route key={item.path} path={item.path} element={<Page />} />
           })}
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

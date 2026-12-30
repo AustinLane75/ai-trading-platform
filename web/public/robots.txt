@@ -1,0 +1,8 @@
+# The public pages can be indexed; the app itself needs a sign-in.
+User-agent: *
+Allow: /$
+Allow: /welcome
+Allow: /privacy
+Allow: /terms
+Disallow: /api/
+Disallow: /

@@ -6,15 +6,14 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import type { WaitlistInterest } from '../api/client'
 import { GradeBadge } from '../components/GradeBadge'
-import { inputClass, linkClass, primaryButtonClass } from '../components/Panel'
-import { PaperBadge } from '../components/PaperBadge'
-import { ThemeSwitch } from '../components/ThemeSwitch'
+import { inputClass, primaryButtonClass } from '../components/Panel'
+import { PublicFooter, PublicHeader } from '../components/PublicChrome'
+import { useTitle } from '../lib/useTitle'
 import { INTERESTS } from '../lib/waitlist'
 
 const FEATURES: { Icon: typeof BadgeCheck; title: string; body: string }[] = [
@@ -86,20 +85,10 @@ const FAQ: { q: string; a: ReactNode }[] = [
 
 /** The public front page: what the product is, why it's different, and a waitlist. */
 export function LandingPage() {
+  useTitle(null)
   return (
     <div className="min-h-full bg-surface">
-      <header className="sticky top-0 z-10 border-b border-line bg-panel-2">
-        <div className="mx-auto flex h-11 max-w-[1100px] items-center gap-3 px-4">
-          <span className="text-[14px] font-semibold tracking-tight">AI Trading</span>
-          <PaperBadge />
-          <div className="ml-auto flex items-center gap-3">
-            <ThemeSwitch />
-            <Link className={linkClass} to="/login">
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main>
         <section className="border-b border-line bg-panel">
@@ -187,10 +176,33 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto max-w-[1100px] px-4 py-8 text-[12px] text-ink-muted">
-        For education and practice only. Not investment advice. Trading involves risk, and past or
-        simulated results don’t guarantee future returns. Market data from Alpaca.
-      </footer>
+      <PublicFooter />
+      <StickyJoin />
+    </div>
+  )
+}
+
+/** On phones, a signup button pinned to the bottom once the form has scrolled away. */
+function StickyJoin() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const target = document.getElementById('join')
+    if (!target || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) =>
+      setShow(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
+  if (!show) return null
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel-2 p-3 sm:hidden">
+      <a
+        href="#join"
+        className={`${primaryButtonClass} flex h-10 w-full items-center justify-center`}
+      >
+        Join the waitlist
+      </a>
     </div>
   )
 }
