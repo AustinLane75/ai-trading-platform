@@ -264,7 +264,7 @@ function KillSwitch({
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="inline-flex h-7 items-center gap-1 border border-loss bg-loss px-3 font-medium text-white hover:brightness-110"
+          className="inline-flex h-7 items-center gap-1 border border-loss bg-loss px-3 font-medium text-on-fill hover:brightness-110"
         >
           <OctagonX size={13} strokeWidth={1.75} aria-hidden />
           Stop all trading
@@ -285,7 +285,7 @@ function KillSwitch({
               type="button"
               disabled={busy}
               onClick={() => void flip(true)}
-              className="h-7 border border-loss bg-loss px-3 font-medium text-white hover:brightness-110 disabled:opacity-50"
+              className="h-7 border border-loss bg-loss px-3 font-medium text-on-fill hover:brightness-110 disabled:opacity-50"
             >
               Confirm stop
             </button>

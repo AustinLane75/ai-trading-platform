@@ -85,7 +85,7 @@ export function GettingStarted() {
               <span
                 className={`grid h-5 w-5 shrink-0 place-items-center border text-[11px] font-semibold ${
                   step.done
-                    ? 'border-gain bg-gain text-white'
+                    ? 'border-gain bg-gain text-on-fill'
                     : i === next
                       ? 'border-accent text-accent'
                       : 'border-line-strong text-ink-muted'

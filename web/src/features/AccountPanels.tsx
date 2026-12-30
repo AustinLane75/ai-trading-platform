@@ -264,7 +264,7 @@ export function DeleteAccountPanel() {
             <button
               type="submit"
               disabled={busy || !sure || !password}
-              className="h-7 border border-loss bg-loss px-3 font-medium text-white hover:brightness-110 disabled:opacity-50"
+              className="h-7 border border-loss bg-loss px-3 font-medium text-on-fill hover:brightness-110 disabled:opacity-50"
             >
               {busy ? 'Deleting…' : 'Delete account forever'}
             </button>

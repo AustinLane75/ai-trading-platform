@@ -19,6 +19,7 @@
   --color-accent: var(--accent);
   --color-gain: var(--gain);
   --color-loss: var(--loss);
+  --color-on-fill: var(--on-fill);
   --color-paper: var(--paper);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
@@ -39,6 +40,8 @@
   --accent: #0a58ca;
   --gain: #11753a;
   --loss: #c0262d;
+  /* Text on solid accent or loss buttons. */
+  --on-fill: #ffffff;
   --paper: #8a5a00;
   /* Chart series, validated for colour-blind separation on this surface. */
   --series-1: #257de0;
@@ -58,6 +61,7 @@
   --accent: #4d94ff;
   --gain: #2fb267;
   --loss: #eb5757;
+  --on-fill: #0b1220;
   --paper: #d6a443;
   /* Chart series, validated for colour-blind separation on this surface. */
   --series-1: #338ced;

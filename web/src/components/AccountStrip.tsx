@@ -54,7 +54,10 @@ export function AccountStrip() {
   const apiDown = health.error != null || (health.data && health.data.status !== 'ok')
 
   return (
-    <div className="flex h-9 items-center overflow-x-auto border-b border-line bg-panel px-4 text-[12px]">
+    <section
+      aria-label="Account summary"
+      className="flex h-9 items-center overflow-x-auto border-b border-line bg-panel px-4 text-[12px]"
+    >
       {notConnected ? (
         <span className="text-ink-muted">
           Alpaca practice account not connected.{' '}
@@ -100,6 +103,6 @@ export function AccountStrip() {
         />
         {apiDown ? 'API offline' : health.data ? 'API online' : 'Checking API'}
       </div>
-    </div>
+    </section>
   )
 }
