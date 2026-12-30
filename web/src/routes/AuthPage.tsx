@@ -38,7 +38,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="flex min-h-full flex-col">
       <header className="flex h-11 items-center gap-3 border-b border-line bg-panel-2 px-4">
-        <span className="text-[14px] font-semibold tracking-tight">AI Trading</span>
+        <Link to="/welcome" className="text-[14px] font-semibold tracking-tight">
+          AI Trading
+        </Link>
         <PaperBadge />
       </header>
       <div className="flex flex-1 items-start justify-center px-4 pt-[12vh]">

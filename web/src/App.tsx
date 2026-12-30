@@ -4,6 +4,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { AuthPage } from './routes/AuthPage'
 import { BacktestingPage } from './routes/BacktestingPage'
 import { DashboardPage } from './routes/DashboardPage'
+import { LandingPage } from './routes/LandingPage'
 import { NAV_ITEMS } from './routes/nav'
 import { PlaceholderPage } from './routes/PlaceholderPage'
 import { PortfolioPage } from './routes/PortfolioPage'
@@ -31,6 +32,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/welcome" element={<LandingPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           {NAV_ITEMS.map((item) => {

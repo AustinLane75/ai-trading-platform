@@ -61,7 +61,7 @@ def clean_tables() -> Iterator[None]:
         conn.execute(
             text(
                 "TRUNCATE users, refresh_tokens, watchlists, watchlist_symbols, bars, "
-                "news_articles CASCADE"
+                "news_articles, waitlist_signups CASCADE"
             )
         )
 

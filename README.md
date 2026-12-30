@@ -65,6 +65,12 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - The idea is always one changed setting on one strategy, checked by the same rules as a hand-made strategy. "Test it in Backtesting" opens it ready to run. The coach never places trades, changes a strategy, or suggests bigger bets
 - Cost: one AI request per review, about 1 to 3 cents, so roughly 5 to 15 cents a month
 
+**Public front page and waitlist**
+- Signed-out visitors to `/` (or anyone at `/welcome`) see a front page explaining the product, with an email signup for the waitlist. No paid email service: signups are stored in our own database.
+- Spam guards that cost nothing: a hidden field bots fill in, 5 signups per hour per address, and the same reply whether or not an email was already on the list (so the form can't reveal who signed up).
+- The site owner sees the signups, what each person is interested in, and a CSV download at the bottom of Settings. The owner is the first account created, or the emails in `OWNER_EMAILS`.
+- Nothing is emailed yet. To contact people, download the CSV. Sending launch emails would need an email service, and we'll check with you before adding one.
+
 **Interface**
 - Plain-English labels, a one-line description on each section, and an (i) next to every trading term (RSI, moving averages, momentum, ATR, P&L, buying power, drawdown, Sharpe...) that explains it on hover, keyboard focus or tap
 - Brokerage-style layout: top menu, an account bar on every page (equity, day P&L, buying power, cash, market hours), dense tables with aligned monospace numbers
@@ -77,6 +83,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 | ![Strategies, light theme](docs/screenshots/strategies-light.png) | ![Settings, dark theme](docs/screenshots/settings-dark.png) |
 | ![AI Strategy Builder, light theme](docs/screenshots/builder-light.png) | ![Backtesting, dark theme](docs/screenshots/backtest-dark.png) |
 | ![Dashboard with briefing and headlines, light theme](docs/screenshots/briefing-light.png) | ![Backtest report card, dark theme](docs/screenshots/report-card-dark.png) |
+| ![Front page, light theme](docs/screenshots/landing-light.png) | ![Front page, dark theme](docs/screenshots/landing-dark.png) |
 | ![Strategy track record, light theme](docs/screenshots/track-record-light.png) | ![Weekly coach, light theme](docs/screenshots/coach-light.png) |
 
 _Screenshots use simulated test data (the backtest runs on random-walk prices, so its numbers mean nothing)._

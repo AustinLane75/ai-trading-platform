@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # Single-user MVP: turn this off once your account exists.
     allow_registration: bool = True
+    # Who may see waitlist signups (comma-separated emails). Empty = the first account created.
+    owner_emails: str = ""
 
     # Alpaca paper trading keys (free). Leave empty to run without a broker connection.
     alpaca_api_key: SecretStr | None = None

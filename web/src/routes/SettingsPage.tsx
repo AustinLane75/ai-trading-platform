@@ -5,6 +5,7 @@ import type { RiskLimits, RiskSettings } from '../api/client'
 import { ErrorState, Loading } from '../components/ErrorState'
 import { NumberInput } from '../components/NumberInput'
 import { PageHeader, Panel, buttonClass, primaryButtonClass } from '../components/Panel'
+import { WaitlistPanel } from '../features/WaitlistPanel'
 import { useApi } from '../hooks/useApi'
 
 type Message = { tone: 'ok' | 'error'; text: string } | null
@@ -98,6 +99,7 @@ export function SettingsPage() {
           />
         </div>
       )}
+      <WaitlistPanel />
     </div>
   )
 }

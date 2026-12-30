@@ -11,6 +11,7 @@ from app.api.v1 import (
     risk,
     scorecards,
     strategies,
+    waitlist,
     watchlists,
 )
 
@@ -26,3 +27,4 @@ api_router.include_router(backtests.router)
 api_router.include_router(ai.router)
 api_router.include_router(news.router)
 api_router.include_router(scorecards.router)
+api_router.include_router(waitlist.router)

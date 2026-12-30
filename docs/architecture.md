@@ -56,6 +56,8 @@ Modules live in `backend/app/modules/<name>/` and talk to each other through the
 | 37 | The weekly coach's numbers come from our code; the AI only writes the words and may propose one changed setting, which `StrategyConfig` validates. Unusable ideas are replaced by a fixed next step | The numbers can't be made up, and every suggestion is something the user can actually backtest |
 | 38 | The coach may not suggest changing risk per trade or max positions, and its tests run as unsaved rules, not as the strategy's own backtest | No nudging toward bigger bets, and an experiment never becomes the baseline for "Is it still working?" |
 | 39 | An hourly job asks "is last Sunday's review still missing?" instead of a Sunday-only job; after any attempt it waits 20 hours | The worker runs on a home computer that may be asleep on Sunday, and a failing request can't repeat every hour |
+| 40 | The waitlist lives in our own database with free spam guards (honeypot field, per-address hourly limit, identical reply for new and repeat emails); no email service yet | No subscription while we test demand, and the form can't be used to find out who signed up |
+| 41 | Only the owner (first account, or `OWNER_EMAILS`) can list signups | Emails are personal data; other accounts must never see them |
 
 ## Known limits (Phase 3)
 
