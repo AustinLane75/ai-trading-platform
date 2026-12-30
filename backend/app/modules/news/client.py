@@ -1,5 +1,5 @@
-"""Where headlines come from. `AlpacaNews` is real (Alpaca's news API, sourced from
-Benzinga, included with the free market data plan); tests use a fake."""
+"""Where headlines come from. `AlpacaNews` is real (Alpaca's news API, included with
+the free market data plan; Alpaca chooses the supplier); tests use a fake."""
 
 from dataclasses import dataclass
 from datetime import datetime

@@ -49,7 +49,7 @@ The full design (architecture, database, API plan, risk controls and roadmap) is
 - Model is one setting: `OPENAI_MODEL` (default `gpt-6.2-sol`)
 
 **Phase 6: News and daily briefing (news is free with Alpaca)**
-- Headlines for your watchlist and holdings from Alpaca's news API (Benzinga), included with the free market data plan. Fetched every 30 minutes on weekdays from 7 AM to 6 PM ET, and on demand
+- Headlines for your watchlist and holdings from Alpaca's news API, included with the free market data plan. Fetched every 30 minutes on weekdays from 7 AM to 6 PM ET, and on demand
 - Daily AI briefing on the Dashboard, written at 4:30 PM ET after the close: the account, the strategies' decisions (including anything the risk engine blocked) and the news that matters for your symbols, each news note linked to its source headlines. "Rewrite" makes a fresh one (one AI request, about 2 cents)
 - Headlines for the selected symbol on the Market Scanner
 - News is for reading only. It never feeds the trading rules, because old headlines can't be replayed reliably in a backtest
