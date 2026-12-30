@@ -9,12 +9,14 @@ afterEach(() => {
 
 describe('request', () => {
   it('refreshes once on 401 and retries the request', async () => {
-    tokens.setPair({ ...pair, access_token: 'expired', refresh_token: 'r1' })
+    tokens.set({ ...pair, access_token: 'expired' })
     let calls = 0
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const seen: (string | null)[] = []
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input.toString()
+      seen.push(new Headers(init?.headers).get('Authorization'))
       if (url.endsWith('/auth/refresh'))
-        return new Response(JSON.stringify({ ...pair, refresh_token: 'r2' }))
+        return new Response(JSON.stringify({ ...pair, access_token: 'fresh' }))
       calls += 1
       return calls === 1
         ? new Response(JSON.stringify({ detail: 'Not authenticated' }), { status: 401 })
@@ -23,7 +25,13 @@ describe('request', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(request('/me')).resolves.toEqual({ ok: true })
-    expect(tokens.refreshToken()).toBe('r2')
+    expect(seen.at(-1)).toBe('Bearer fresh')
+  })
+
+  it('does not try to refresh when there was no session', async () => {
+    const fetchMock = mockApi({ 'GET /me': [401, { detail: 'Not authenticated' }] })
+    await expect(request('/me')).rejects.toBeInstanceOf(ApiError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('raises ApiError with the server message', async () => {

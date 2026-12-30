@@ -5,19 +5,27 @@
  * - If the API says the token expired (401), it uses the refresh token once to get
  *   a new pair and retries the request.
  *
- * Tokens: the access token lives in memory only. The refresh token is kept in
- * localStorage so you stay signed in after a reload. Before any public launch we
- * should move it to an httpOnly cookie, which scripts on the page cannot read.
+ * Tokens: the access token lives in memory only. The refresh token is an httpOnly
+ * cookie set by the API, so no script on the page (ours or an attacker's) can read
+ * it. Refresh and logout send an extra header the API requires (CSRF protection).
  */
 
 export const API_BASE = '/api/v1'
-const REFRESH_KEY = 'atp.refresh_token'
+const CSRF_HEADERS = { 'X-CSRF-Protection': '1' }
+// Older versions kept the refresh token here; remove it if it's still around.
+const LEGACY_REFRESH_KEY = 'atp.refresh_token'
 
-export interface TokenPair {
+export interface AccessToken {
   access_token: string
-  refresh_token: string
   token_type: string
   expires_in: number
+}
+
+export interface SecurityEvent {
+  kind: string
+  ip: string | null
+  user_agent: string | null
+  created_at: string
 }
 
 export interface User {
@@ -453,16 +461,12 @@ export class ApiError extends Error {
 let accessToken: string | null = null
 
 export const tokens = {
-  setPair(pair: TokenPair) {
-    accessToken = pair.access_token
-    localStorage.setItem(REFRESH_KEY, pair.refresh_token)
+  set(token: AccessToken) {
+    accessToken = token.access_token
   },
   clear() {
     accessToken = null
-    localStorage.removeItem(REFRESH_KEY)
-  },
-  refreshToken(): string | null {
-    return localStorage.getItem(REFRESH_KEY)
+    localStorage.removeItem(LEGACY_REFRESH_KEY)
   },
   hasAccessToken(): boolean {
     return accessToken !== null
@@ -492,22 +496,20 @@ async function send(path: string, init: RequestInit): Promise<Response> {
 
 let refreshing: Promise<boolean> | null = null
 
-/** Swap the stored refresh token for a new pair. Concurrent callers share one request. */
+/** Use the sign-in cookie to get a new access token. Concurrent callers share one request. */
 export function refreshSession(): Promise<boolean> {
-  const refreshToken = tokens.refreshToken()
-  if (!refreshToken) return Promise.resolve(false)
   refreshing ??= (async () => {
     try {
       const response = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        credentials: 'same-origin',
+        headers: CSRF_HEADERS,
       })
       if (!response.ok) {
         tokens.clear()
         return false
       }
-      tokens.setPair(await response.json())
+      tokens.set(await response.json())
       return true
     } finally {
       refreshing = null
@@ -518,7 +520,7 @@ export function refreshSession(): Promise<boolean> {
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response = await send(path, init)
-  if (response.status === 401 && tokens.refreshToken() && (await refreshSession())) {
+  if (response.status === 401 && tokens.hasAccessToken() && (await refreshSession())) {
     response = await send(path, init)
   }
   if (!response.ok) throw await errorFrom(response)
@@ -545,12 +547,23 @@ export const api = {
   health: () => request<Health>('/health'),
   me: () => request<User>('/me'),
   login: (email: string, password: string) =>
-    request<TokenPair>('/auth/login', {
+    request<AccessToken>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
   register: (email: string, password: string) =>
-    request<User>('/auth/register', { method: 'POST', body: JSON.stringify({ email, password }) }),
+    request<{ message: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<AccessToken>('/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }),
+  deleteAccount: (password: string) =>
+    request<void>('/auth/delete-account', { method: 'POST', body: JSON.stringify({ password }) }),
+  securityEvents: () => request<SecurityEvent[]>('/me/security-events'),
   account: () => request<Account>('/account'),
   positions: () => request<Position[]>('/portfolio/positions'),
   equityHistory: (period: Period) =>
@@ -636,9 +649,5 @@ export const api = {
     }),
   waitlistAccess: () => request<{ owner: boolean }>('/waitlist/access'),
   waitlist: () => request<WaitlistSummary>('/waitlist'),
-  logout: (refreshToken: string) =>
-    request<void>('/auth/logout', {
-      method: 'POST',
-      body: JSON.stringify({ refresh_token: refreshToken }),
-    }),
+  logout: () => request<void>('/auth/logout', { method: 'POST', headers: CSRF_HEADERS }),
 }

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { tokens } from '../api/client'
 import { mockApi, pair } from '../test/mockApi'
 import { SettingsPage } from './SettingsPage'
+import { AuthProvider } from '../auth/AuthContext'
 import { StrategiesPage } from './StrategiesPage'
 
 const config = {
@@ -55,9 +56,14 @@ const risk = {
   trading_enabled: true,
 }
 
-const renderPage = (page: React.ReactNode) => render(<MemoryRouter>{page}</MemoryRouter>)
+const renderPage = (page: React.ReactNode) =>
+  render(
+    <MemoryRouter>
+      <AuthProvider>{page}</AuthProvider>
+    </MemoryRouter>,
+  )
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

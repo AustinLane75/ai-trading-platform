@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.api.deps import get_optional_broker, get_optional_market_data  # noqa: E402
 from app.core.db import SessionLocal, engine  # noqa: E402
+from app.core.ratelimit import reset_all  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.ai.client import get_ai_client  # noqa: E402
 from app.modules.ai.fake import FakeAI  # noqa: E402
@@ -56,12 +57,13 @@ def migrated_database() -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def clean_tables() -> Iterator[None]:
+    reset_all()
     yield
     with engine.begin() as conn:
         conn.execute(
             text(
                 "TRUNCATE users, refresh_tokens, watchlists, watchlist_symbols, bars, "
-                "news_articles, waitlist_signups CASCADE"
+                "news_articles, waitlist_signups, security_events CASCADE"
             )
         )
 

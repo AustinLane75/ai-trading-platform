@@ -193,4 +193,12 @@ npm test
 
 - Secrets live only in `.env`, which git ignores. Never commit it.
 - Passwords are hashed with Argon2. Refresh tokens are stored only as hashes, work once, and reusing an old one signs out every session.
-- The browser keeps the refresh token in `localStorage` so you stay signed in. Before any public launch this moves to an httpOnly cookie.
+- Sign-in uses two tokens. The short-lived access token (15 minutes) is kept only in the page's memory. The refresh token (7 days) is an httpOnly, SameSite=Strict cookie that scripts can't read. It's marked Secure (HTTPS only) in production. Nothing sensitive goes in `localStorage`.
+- CSRF: the two endpoints that use the cookie (refresh and sign-out) also require an `X-CSRF-Protection` header. Other sites can't add that header without our permission, and our CORS settings refuse it.
+- Sign-in protection: 5 wrong passwords lock an account for 15 minutes. Emails with no account behave the same way, so the lockout can't reveal who has signed up. Each network address also gets 30 sign-in attempts per 15 minutes and 10 sign-ups per hour.
+- Sign-up gives the same answer whether or not an email is taken. Full protection here needs email verification, which comes with an email service.
+- Change password (Settings) signs out every other device. Delete account removes everything we store about you. Your Alpaca paper account isn't touched.
+- Settings shows recent sign-in activity: sign-ins, wrong passwords, lockouts and password changes, with the device and network address.
+- Requests over 1 MB are refused. Every response carries browser hardening headers. In production the API also sends HSTS and a strict content policy, and hides `/docs`.
+- Headlines sent to the AI are cleaned of hidden characters and length-capped. The AI is told that news text is untrusted. Whatever it writes is checked against a fixed format, and it can never place trades.
+- Rate limits are kept in memory. That's fine for one server, but they would need to move to shared storage if we ever ran several.

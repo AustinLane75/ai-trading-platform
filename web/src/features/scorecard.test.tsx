@@ -64,7 +64,7 @@ const scorecard: Scorecard = {
   },
 }
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

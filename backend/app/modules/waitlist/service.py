@@ -6,21 +6,20 @@ is per API process), and the same friendly answer whether or not the email was
 already on the list, so the form can't be used to check who signed up.
 """
 
-import time
-from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.ratelimit import RateLimiter
 from app.modules.waitlist.models import WaitlistSignup
 from app.modules.waitlist.schemas import SignupIn, SignupOut, WaitlistSummary
 
 PER_HOUR = 5
 THANKS = "Thanks! You're on the list. We'll email you when it opens."
 
-_recent: dict[str, deque[float]] = defaultdict(deque)
+_limiter = RateLimiter(PER_HOUR, 3600)
 
 
 class TooManyError(Exception):
@@ -28,17 +27,8 @@ class TooManyError(Exception):
 
 
 def check_rate(client: str, now: float | None = None) -> None:
-    now = time.monotonic() if now is None else now
-    hits = _recent[client]
-    while hits and now - hits[0] > 3600:
-        hits.popleft()
-    if len(hits) >= PER_HOUR:
+    if not _limiter.hit(client, now):
         raise TooManyError
-    hits.append(now)
-
-
-def reset_rate_limits() -> None:
-    _recent.clear()
 
 
 def sign_up(db: Session, body: SignupIn) -> str:

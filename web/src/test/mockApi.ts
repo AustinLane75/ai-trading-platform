@@ -17,4 +17,4 @@ export function mockApi(routes: Record<string, [number, unknown]>) {
 
 export const healthOk = { status: 'ok', database: 'ok', trading_mode: 'paper', version: '0.1.0' }
 export const user = { id: 'u1', email: 'austin@example.com', created_at: '2026-12-02T00:00:00Z' }
-export const pair = { access_token: 'a', refresh_token: 'r', token_type: 'bearer', expires_in: 900 }
+export const pair = { access_token: 'a', token_type: 'bearer', expires_in: 900 }

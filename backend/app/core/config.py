@@ -31,6 +31,11 @@ class Settings(BaseSettings):
 
     # Single-user MVP: turn this off once your account exists.
     allow_registration: bool = True
+    # Largest request body the API accepts, in bytes.
+    max_request_bytes: int = 1_000_000
+    # Send the sign-in cookie only over HTTPS. Empty = on in production, off locally
+    # (some browsers drop Secure cookies on http://localhost).
+    cookie_secure: bool | None = None
     # Who may see waitlist signups (comma-separated emails). Empty = the first account created.
     owner_emails: str = ""
 
@@ -67,6 +72,12 @@ class Settings(BaseSettings):
     @property
     def openai_configured(self) -> bool:
         return bool(self.openai_api_key and self.openai_api_key.get_secret_value())
+
+    @property
+    def secure_cookies(self) -> bool:
+        if self.cookie_secure is not None:
+            return self.cookie_secure
+        return self.environment == "production"
 
     @property
     def cors_origin_list(self) -> list[str]:

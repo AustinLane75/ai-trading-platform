@@ -79,7 +79,7 @@ const run = {
   created_at: '2026-12-02T03:00:00Z',
 }
 
-beforeEach(() => tokens.setPair(pair))
+beforeEach(() => tokens.set(pair))
 afterEach(() => {
   vi.unstubAllGlobals()
   tokens.clear()

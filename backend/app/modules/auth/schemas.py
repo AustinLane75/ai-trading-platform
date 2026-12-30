@@ -16,15 +16,35 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-class RefreshRequest(BaseModel):
-    refresh_token: str = Field(min_length=1)
+class AccessToken(BaseModel):
+    """The short-lived token. The refresh token never appears in a response body:
+    it travels only in an httpOnly cookie that page scripts can't read."""
 
-
-class TokenPair(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"  # noqa: S105 - not a secret
     expires_in: int = Field(description="Seconds until the access token expires")
+
+
+class Message(BaseModel):
+    message: str
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class AccountDelete(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+class SecurityEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: str
+    ip: str | None
+    user_agent: str | None
+    created_at: datetime
 
 
 class UserOut(BaseModel):
